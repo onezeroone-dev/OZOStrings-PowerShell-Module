@@ -5,24 +5,40 @@ Labels: **Verified** (observed or tested, with evidence) · **Inferred**
 
 ## Environment and commands
 
-- **Tests:** none exist (no `Tests/` folder, no test script). **Verified**
-  (2026-12-04).
-- **Static checks:** `Invoke-ScriptAnalyzer -Path . -Recurse -Severity
-  Warning,Error` (no settings file). **Verified** (2026-12-04,
-  PSScriptAnalyzer 1.25.0): 5 warnings, all
-  PSUseProcessBlockForPipelineCommand.
-- **Probing safely:** run the repo manifest in a child session inside a job
-  with a timeout (`Start-Job` plus `Wait-Job -Timeout`), because
-  `Get-OZODelimiterSubString` can loop forever. **Verified** (2026-12-04).
+- **Tests** (Pester 5.5 or later; Pester 6.2.0 used), from the repository
+  root, in both editions:
+  - `pwsh -NoProfile -File .\Tests\Invoke-UnitTests.ps1`
+  - `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Tests\Invoke-UnitTests.ps1`
+
+  Exit 0 only when the whole run passed; refuses an elevated session; warns
+  about each skipped test. Files are written only in TestDrive.
+  **Verified** 2026-12-08: pwsh 7.6.10 138 passed; 5.1 137 passed, 1 skipped
+  (the BOM-less UTF-8 read, D6); both exit 0.
+- **Calls that could hang** go through `Invoke-OZOTestWithTimeout` in
+  `Tests/Support/Import-OZOStringsUnderTest.ps1` (new runspace, 5 s timeout,
+  then `Stop()` and a garbage collection). With 10 s timeouts, Windows
+  PowerShell 5.1 exited (code 2, no summary) after two runaway calls on
+  1.2.1, presumably from the runaway list's memory (**Inferred**).
+- **Test IDs:** titles carry the bug IDs B1 to B12 from DECISIONS.md D3 to
+  D5; the tests in each "Fixed in 1.3.0" context failed on 1.2.1
+  (characterisation run, commit "Add Pester suite...": 53 failures on 7, 55
+  on 5.1, including module and licence checks).
+- **Static checks:** `Invoke-ScriptAnalyzer -Path . -Recurse -Settings
+  .\PSScriptAnalyzerSettings.psd1`. **Verified** 2026-12-08
+  (PSScriptAnalyzer 1.25.0): 0 findings, also at Information severity.
+- **Shared pitfalls:** read
+  `~/Git/Orchestrator/claude/knowledge/powershell-pitfalls.md` before
+  PowerShell or Pester work.
 
 ## Architecture and key facts
 
-- One script module, manifest version 1.2.1, `PowerShellVersion = '5.1'`, no
+- One script module, manifest version 1.3.0 (UTF-8 with BOM),
+  `PowerShellVersion = '5.1'`, `CompatiblePSEditions` Desktop and Core, no
   dependencies, explicit `FunctionsToExport` (7 functions),
-  `VariablesToExport = '*'`. **Verified** (read 2026-12-04).
-- Only `Get-OZODelimiterSubString` and the two JSON functions have
-  `[CmdletBinding()]`; the other four use a bare `param` block.
-  **Verified**.
+  `VariablesToExport = @()`. One private helper, `ConvertFrom-OZOJsonText`.
+  Strict mode on. **Verified** 2026-12-08.
+- All functions are advanced, with `Process` blocks for pipeline input
+  (D5). **Verified** by tests.
 - The README's "Logging" section says messages go to the event log through
   OZOLogger, but the module has no logging and no OZOLogger dependency.
   **Verified** by reading.
@@ -30,7 +46,22 @@ Labels: **Verified** (observed or tested, with evidence) · **Inferred**
 ## Pitfalls and fixes
 
 Observed on 2026-12-04 in both pwsh 7 and Windows PowerShell 5.1.26100,
-using the repo copy. None is fixed yet.
+using the repo copy. **All fixed in 1.3.0 on 2026-12-08** (D3 to D5),
+except where noted, each with a regression test; the entries below
+describe 1.2.1.
+
+- **New 2026-12-08, fixed:** with both delimiters and only End found,
+  1.2.1 returned the text plus a trailing space (B7); with no delimiters it
+  threw a regex error (B8); JSON top-level arrays of one element lost their
+  brackets and `[]` became nothing (B9); paths with `[` or `]` failed
+  (B12). Every `.LINK` URL pointed at OZO-PowerShell-Module and, because a
+  `# Parameters` comment followed each `#>` directly, Get-Help appended
+  "Parameters" to the URL; fixed with a blank line. **Verified**.
+- **Still open (D6):** 5.1 reads a BOM-less UTF-8 JSON file as ANSI;
+  `Get-OZOIndexSubString` contract; greedy versus first End.
+- **Watch for:** don't change a parameter variable inside a `Process`
+  block; the change carries to the next pipeline item (`$Index` in
+  `Get-OZOIndexSubString` did, caught by its pipeline test).
 
 - **Infinite loop:** `Get-OZODelimiterSubString -String 'a:b:c' -Start ':'
   -End ':'` never returns (killed after 10 s). The `For` loop for identical
@@ -70,6 +101,5 @@ using the repo copy. None is fixed yet.
 
 ## Hypotheses to test
 
-- In 5.1, `ConvertFrom-Json` of a one-element top-level array and
-  `ConvertTo-Json` of the result may not round-trip as an array.
-  **Hypothesis**: add a test with `[{"a":1}]` in both editions.
+- None open. (The one-element top-level array hypothesis was confirmed in
+  both editions on 2026-12-08 and fixed as B9.)

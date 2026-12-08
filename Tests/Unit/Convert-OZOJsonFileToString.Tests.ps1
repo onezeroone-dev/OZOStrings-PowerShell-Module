@@ -2,7 +2,7 @@ BeforeAll {
     # Load the module under test
     . (Join-Path -Path $PSScriptRoot -ChildPath "..\Support\Import-OZOStringsUnderTest.ps1")
     # Define a function that writes a JSON file in TestDrive and returns its path
-    Function New-OZOTestJsonFile {
+    Function Write-OZOTestJsonFile {
         Param ([String]$Json, [String]$Name = "test.json", [Switch]$ByteOrderMark)
         $Path = Join-Path -Path $TestDrive -ChildPath $Name
         [System.IO.File]::WriteAllText($Path, $Json, (New-Object -TypeName System.Text.UTF8Encoding -ArgumentList $ByteOrderMark.IsPresent))
@@ -12,23 +12,23 @@ BeforeAll {
 
 Describe "Convert-OZOJsonFileToString" {
     It "converts the help example's file to a compressed string" {
-        $Path = New-OZOTestJsonFile -Json "[`r`n  {`"Name`": `"Tom`", `"EmployeeID`": 10},`r`n  {`"Name`": `"Jerry`", `"EmployeeID`": 20}`r`n]"
+        $Path = Write-OZOTestJsonFile -Json "[`r`n  {`"Name`": `"Tom`", `"EmployeeID`": 10},`r`n  {`"Name`": `"Jerry`", `"EmployeeID`": 20}`r`n]"
         Convert-OZOJsonFileToString -Path $Path | Should -BeExactly '[{"Name":"Tom","EmployeeID":10},{"Name":"Jerry","EmployeeID":20}]'
     }
     It "returns a String" {
-        $Path = New-OZOTestJsonFile -Json '{"a":1}'
+        $Path = Write-OZOTestJsonFile -Json '{"a":1}'
         (Convert-OZOJsonFileToString -Path $Path).GetType() | Should -Be ([String])
     }
     It "keeps a top-level scalar" {
-        $Path = New-OZOTestJsonFile -Json '"x"'
+        $Path = Write-OZOTestJsonFile -Json '"x"'
         Convert-OZOJsonFileToString -Path $Path | Should -BeExactly '"x"'
     }
     It "keeps a two-element array" {
-        $Path = New-OZOTestJsonFile -Json '[1,2]'
+        $Path = Write-OZOTestJsonFile -Json '[1,2]'
         Convert-OZOJsonFileToString -Path $Path | Should -BeExactly '[1,2]'
     }
     It "keeps Unicode text from a UTF-8 file with a byte order mark" {
-        $Path = New-OZOTestJsonFile -Json ('{"name":"' + [char]0x00E9 + [char]0x4E2D + '"}') -ByteOrderMark
+        $Path = Write-OZOTestJsonFile -Json ('{"name":"' + [char]0x00E9 + [char]0x4E2D + '"}') -ByteOrderMark
         ((Convert-OZOJsonFileToString -Path $Path) | ConvertFrom-Json).name | Should -BeExactly ([String][char]0x00E9 + [char]0x4E2D)
     }
     It "keeps Unicode text from a UTF-8 file without a byte order mark (PowerShell 7 only)" {
@@ -37,15 +37,15 @@ Describe "Convert-OZOJsonFileToString" {
             Set-ItResult -Skipped -Because "Windows PowerShell 5.1 reads UTF-8 without a byte order mark as ANSI; open question for the human"
             return
         }
-        $Path = New-OZOTestJsonFile -Json ('{"name":"' + [char]0x00E9 + [char]0x4E2D + '"}')
+        $Path = Write-OZOTestJsonFile -Json ('{"name":"' + [char]0x00E9 + [char]0x4E2D + '"}')
         ((Convert-OZOJsonFileToString -Path $Path) | ConvertFrom-Json).name | Should -BeExactly ([String][char]0x00E9 + [char]0x4E2D)
     }
     It "keeps a nested one-element array as an array" {
-        $Path = New-OZOTestJsonFile -Json '{"a":[{"b":[1]}]}'
+        $Path = Write-OZOTestJsonFile -Json '{"a":[{"b":[1]}]}'
         Convert-OZOJsonFileToString -Path $Path | Should -BeExactly '{"a":[{"b":[1]}]}'
     }
     It "throws for invalid JSON" {
-        $Path = New-OZOTestJsonFile -Json '{"a":'
+        $Path = Write-OZOTestJsonFile -Json '{"a":'
         { Convert-OZOJsonFileToString -Path $Path } | Should -Throw
     }
     It "rejects a path that doesn't exist" {
@@ -54,34 +54,34 @@ Describe "Convert-OZOJsonFileToString" {
 
     Context "Fixed in 1.3.0 (each failed on 1.2.1)" {
         It "keeps JSON nested deeper than 2 levels by default (B6)" {
-            $Path = New-OZOTestJsonFile -Json '{"a":{"b":{"c":{"d":{"e":1}}}}}'
+            $Path = Write-OZOTestJsonFile -Json '{"a":{"b":{"c":{"d":{"e":1}}}}}'
             Convert-OZOJsonFileToString -Path $Path -WarningAction SilentlyContinue | Should -BeExactly '{"a":{"b":{"c":{"d":{"e":1}}}}}'
         }
         It "honours an explicit -Depth (B6)" {
-            $Path = New-OZOTestJsonFile -Json '{"a":{"b":{"c":{"d":1}}}}'
+            $Path = Write-OZOTestJsonFile -Json '{"a":{"b":{"c":{"d":1}}}}'
             Convert-OZOJsonFileToString -Path $Path -Depth 2 -WarningAction SilentlyContinue | Should -BeExactly '{"a":{"b":{"c":"@{d=1}"}}}'
         }
         It "rejects a -Depth of <Depth>" -ForEach @(
             @{ Depth = 0 }
             @{ Depth = 101 }
         ) {
-            $Path = New-OZOTestJsonFile -Json '{"a":1}'
+            $Path = Write-OZOTestJsonFile -Json '{"a":1}'
             { Convert-OZOJsonFileToString -Path $Path -Depth $Depth } | Should -Throw
         }
         It "keeps a one-element top-level array as an array (B9)" {
-            $Path = New-OZOTestJsonFile -Json '[{"a":1}]'
+            $Path = Write-OZOTestJsonFile -Json '[{"a":1}]'
             Convert-OZOJsonFileToString -Path $Path | Should -BeExactly '[{"a":1}]'
         }
         It "keeps a top-level array of one array (B9)" {
-            $Path = New-OZOTestJsonFile -Json '[[1]]'
+            $Path = Write-OZOTestJsonFile -Json '[[1]]'
             Convert-OZOJsonFileToString -Path $Path | Should -BeExactly '[[1]]'
         }
         It "keeps an empty top-level array (B9)" {
-            $Path = New-OZOTestJsonFile -Json '[]'
+            $Path = Write-OZOTestJsonFile -Json '[]'
             Convert-OZOJsonFileToString -Path $Path | Should -BeExactly '[]'
         }
         It "reads a file whose name contains square brackets (B12)" {
-            $Path = New-OZOTestJsonFile -Json '{"a":1}' -Name "test[1].json"
+            $Path = Write-OZOTestJsonFile -Json '{"a":1}' -Name "test[1].json"
             Convert-OZOJsonFileToString -Path $Path | Should -BeExactly '{"a":1}'
         }
     }

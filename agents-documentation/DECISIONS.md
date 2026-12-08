@@ -22,3 +22,77 @@ supersedes the old one, and note that in the old entry.
   deeper than 2, and only from silently corrupted to correct, so no working
   caller can depend on the old output.
 - **Revisit if:** a caller turns out to rely on the truncated form.
+
+## D3: Fix the verified bugs in Get-OZODelimiterSubString and Get-OZOEndSubString (2026-12-08)
+
+- **Decision:** fix plan section B must-fix items 1 to 5: the infinite loop
+  with identical delimiters (B1), the end-only branch splitting on
+  whitespace through the undefined `$EndFern` (B2), unescaped regex
+  delimiters (B3; now `[Regex]::Escape()`, and `String.Contains` instead of
+  `-Like`, so `[`, `]`, `*` and `?` match literally), `[Char]` delimiters
+  widened to `[String]` (B4; a char still binds), and the undefined `$First`
+  in `Get-OZOEndSubString` (B5). Each has a regression test that failed on
+  1.2.1.
+- **Also fixed under the same rule** (found while writing the tests; each
+  output was an error or visibly corrupt in 1.2.1): the stray trailing space
+  when only End is found with both delimiters given (B7; the regex matched
+  twice and the two values were joined with a space); no delimiters at all
+  threw a regex error and now returns the original string (B8).
+- **Delimiters are matched ordinally and case-sensitively.** 1.2.1 mixed
+  case-insensitive `-Like` checks with case-sensitive `IndexOf` and regex;
+  letter delimiters never worked in the regex branches. No output that
+  worked in 1.2.1 changes (characterisation tests guard it).
+- **Kept:** one `List[String]` object per input string; identical delimiters
+  found once return an empty list; `{}` returns an empty list; with both
+  delimiters and only End found, the text before the **last** End (greedy
+  regex), while End alone returns the text before the **first** End. That
+  inconsistency is left for the human.
+- **Why:** the consultant approved items 1 to 6 under the human's "use good
+  judgement" instruction, 2026-12-08: each changes behaviour only from
+  broken to correct.
+- **Revisit if:** a caller turns out to rely on an old broken output.
+
+## D4: JSON functions: -Depth, arrays, literal paths and opt-in -Encoding (2026-12-08)
+
+- **Decision:** implements D2 (`-Depth`, 1 to 100, default 100). Also: a
+  one-element or empty top-level array stays an array (B9; 1.2.1 wrote
+  `{"a":1}` for `[{"a":1}]` and nothing for `[]` in both editions); paths
+  are used with `-LiteralPath` (B12; 1.2.1 rejected or mis-wrote names with
+  `[` or `]`); `Convert-OZOJsonStringToFile` accepts a bare file name (B11);
+  new opt-in `-Encoding` (`UTF8BOM`, `UTF8NoBOM`, `Unicode`), written with
+  .NET so it means the same in both editions.
+- **Kept:** the default file encoding (Set-Content's default: ANSI on 5.1,
+  UTF-8 without BOM on 7), the 5.1 reading of a BOM-less file as ANSI, the
+  formatted (not compressed) file output, and the error behaviour.
+- **Why:** consultant-approved (D2, plan B items 6 and the `-LiteralPath`
+  and `-Encoding` should-fixes), 2026-12-08. B9 and B11 weren't listed by
+  name; they follow the same broken-to-correct rule and are flagged for the
+  human's confirmation in the report.
+- **Revisit if:** the human wants the default encoding unified (a
+  behaviour change for non-ASCII text).
+
+## D5: Pipeline input, advanced functions, strict mode, manifest (2026-12-08)
+
+- **Decision:** every function is an advanced function (`[CmdletBinding()]`,
+  `[OutputType()]`); the five pipeline functions process each item in a
+  `Process` block (B10: 1.2.1 processed only the last). A single,
+  non-pipeline call gives identical output. `Set-StrictMode -Version Latest`
+  for the module. Manifest: version 1.3.0, `CompatiblePSEditions = @('Desktop',
+  'Core')` (the suite passes on 5.1 and 7; Linux and macOS are untested, so
+  no platform tags), `VariablesToExport = @()`, GPL-2.0-only copyright,
+  UTF-8 with BOM. Licence copied into the module folder; GPL header in the
+  `.psm1`.
+- **Note:** functions with a `[Parameter()]` attribute were already advanced,
+  so adding `[CmdletBinding()]` changes no binding behaviour.
+- **Why:** consultant-approved, 2026-12-08; licence notices per Lawra's
+  sweep (2026-12-07).
+
+## D6: Left for the human (2026-12-08)
+
+- `Get-OZOIndexSubString`: `-Index` is 1-based and 0 means the same as 1;
+  an index past the end returns nothing; a negative index throws. Kept and
+  covered by characterisation tests.
+- Windows PowerShell 5.1 reads a BOM-less UTF-8 JSON file as ANSI in
+  `Convert-OZOJsonFileToString`; fixing it changes how ANSI files read on
+  5.1. The test is skipped on 5.1 with that reason.
+- Greedy versus first End (D3).

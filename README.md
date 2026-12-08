@@ -29,7 +29,15 @@ Import-Module OZOStrings
 Messages as written to the Windows Event Viewer [_One Zero One_](https://github.com/onezeroone-dev/OZOLogger-PowerShell-Module/blob/main/README.md) provider when available. Otherwise, messages are written to the _Microsoft-Windows-PowerShell_ provider under event ID 4100.
 
 ## License
-This module is licensed under the [GNU General Public License (GPL) version 2.0](LICENSE).
+Copyright (C) 2024-2026 Andy Lievertz.
+
+This module is free software, released under the [GNU General Public License, version 2 only (GPL-2.0-only)](LICENSE). It comes with no warranty, to the extent permitted by law; see sections 11 and 12 of the licence.
+
+## Trademarks
+Microsoft, Windows and PowerShell are trademarks of the Microsoft group of companies. This project isn't affiliated with, sponsored by or endorsed by Microsoft; these names are used only to identify the software that the module works with.
+
+## Security
+To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## Acknowledgements
 Special thanks to my employer, [Sonic Healthcare USA](https://sonichealthcareusa.com), who supports the growth of my PowerShell skillset and enables me to contribute portions of my work product to the PowerShell community.
