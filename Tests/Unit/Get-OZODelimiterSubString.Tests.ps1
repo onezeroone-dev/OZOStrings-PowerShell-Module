@@ -50,6 +50,7 @@ Describe "Get-OZODelimiterSubString" {
             @{ String = "a b"; Start = " "; End = $null; Expected = @("b"); Description = "a space as Start" }
             @{ String = "a{b"; Start = "{"; End = "}"; Expected = @("b"); Description = "both, only Start found" }
             @{ String = "a{b{c"; Start = "{"; End = "}"; Expected = @("b{c"); Description = "both, only Start found twice" }
+            @{ String = "a{b{c"; Start = "{"; End = $null; Expected = @("b{c"); Description = "Start only, found twice" }
             @{ String = "xy"; Start = "{"; End = "}"; Expected = @("xy"); Description = "both, neither found" }
             @{ String = "{a}{b}"; Start = "{"; End = "}"; Expected = @("a", "b"); Description = "two pairs" }
             @{ String = "{a{b}"; Start = "{"; End = "}"; Expected = @("a{b"); Description = "nested Start" }
@@ -63,6 +64,10 @@ Describe "Get-OZODelimiterSubString" {
             $Run = Invoke-OZOTestWithTimeout -ScriptBlock { Param($A) Get-OZODelimiterSubString @A } -ArgumentList @(, $Arguments)
             $Run.Completed | Should -BeTrue
             $Run.Error | Should -BeNullOrEmpty
+            $Run.HadErrors | Should -BeFalse
+            # Exactly one List[String] object, so the rows that expect no result can't pass on no output
+            @($Run.Output).Count | Should -Be 1
+            $Run.Output[0] -is [System.Collections.Generic.List[String]] | Should -BeTrue
             $List = $Run.Output[0]
             $List.Count | Should -Be $Expected.Count
             For ($Index = 0; $Index -lt $Expected.Count; $Index++) {
@@ -71,7 +76,36 @@ Describe "Get-OZODelimiterSubString" {
         }
     }
 
+    Context "Help example 5 and pipeline errors" {
+        It "returns one list per piped string (example 5, as written)" {
+            $Results = @("server01.contoso.com","server02.contoso.com" | Get-OZODelimiterSubString -End "." | ForEach-Object { $_[0] })
+            $Results.Count | Should -Be 2
+            $Results[0] | Should -BeExactly "server01"
+            $Results[1] | Should -BeExactly "server02"
+        }
+        It "rejects an empty string in the pipeline with a non-terminating error and processes the others" {
+            # Redirect the error stream: -ErrorVariable doesn't collect pipeline-input binding errors
+            $All = @("a{b}", "", "c{d}" | Get-OZODelimiterSubString -Start "{" -End "}" 2>&1)
+            $Errors = @($All | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] })
+            $Lists = @(ForEach ($Item in $All) { If ($Item -isnot [System.Management.Automation.ErrorRecord]) { , $Item } })
+            $Errors.Count | Should -Be 1
+            $Errors[0].FullyQualifiedErrorId | Should -BeLike "ParameterArgumentValidationErrorEmptyStringNotAllowed,*"
+            $Lists.Count | Should -Be 2
+            $Lists[0][0] | Should -BeExactly "b"
+            $Lists[1][0] | Should -BeExactly "d"
+        }
+    }
+
     Context "Fixed in 1.3.0 (each failed on 1.2.1)" {
+        It "doesn't treat delimiters that differ only in case as identical" {
+            # With -eq instead of -ceq, X and x would take the identical-delimiter branch and return bxc; guarded, because 1.2.1 loops forever there in pwsh 7
+            $Run = Invoke-OZOTestWithTimeout -ScriptBlock { Get-OZODelimiterSubString -String "aXbxcXd" -Start "X" -End "x" }
+            $Run.Completed | Should -BeTrue
+            $Run.Error | Should -BeNullOrEmpty
+            $List = $Run.Output[0]
+            $List.Count | Should -Be 1
+            $List[0] | Should -BeExactly "b"
+        }
         It "returns the text before End, not before the first space, when only End is given (B2)" {
             $List = Get-OZODelimiterSubString -String "alpha beta;gamma" -End ";"
             $List.Count | Should -Be 1
@@ -102,6 +136,7 @@ Describe "Get-OZODelimiterSubString" {
             $Run = Invoke-OZOTestWithTimeout -ScriptBlock { Get-OZODelimiterSubString -String "a--b--c--d" -Start "--" -End "--" }
             $Run.Completed | Should -BeTrue
             $Run.Error | Should -BeNullOrEmpty
+            $Run.HadErrors | Should -BeFalse
             $List = $Run.Output[0]
             $List.Count | Should -Be 2
             $List[0] | Should -BeExactly "b"
@@ -111,6 +146,7 @@ Describe "Get-OZODelimiterSubString" {
             $Run = Invoke-OZOTestWithTimeout -ScriptBlock { Get-OZODelimiterSubString -String "a|b|c" -Start "|" -End "|" }
             $Run.Completed | Should -BeTrue
             $Run.Error | Should -BeNullOrEmpty
+            $Run.HadErrors | Should -BeFalse
             $List = $Run.Output[0]
             $List.Count | Should -Be 1
             $List[0] | Should -BeExactly "b"

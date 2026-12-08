@@ -96,3 +96,14 @@ supersedes the old one, and note that in the old entry.
   `Convert-OZOJsonFileToString`; fixing it changes how ANSI files read on
   5.1. The test is skipped on 5.1 with that reason.
 - Greedy versus first End (D3).
+
+## D7: Remove the dead Else in Get-OZOIndexSubString (2026-12-08)
+
+- **Decision:** remove the unreachable `Else` (StartIndex is always less
+  than the string length in that branch). No behaviour change.
+- **Why:** dead-code removal is approved (consultant, 2026-12-08); found in
+  Contesta's audit.
+- **Also for the human (adds to D6):** when `-Index` equals the string
+  length, the last character is returned whatever `-Length` is
+  (`-Index 3 -Length 0` on `abc` gives `c`); negative `-Length` throws in
+  the three substring functions. Both pinned by characterisation tests.

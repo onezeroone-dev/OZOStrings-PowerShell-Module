@@ -26,4 +26,18 @@ Describe "Get-OZOStartSubString" {
         $Results[0] | Should -BeExactly "ab"
         $Results[1] | Should -BeExactly "uv"
     }
+    It "rejects an empty string in the pipeline with a non-terminating error and processes the others" {
+        # Redirect the error stream: -ErrorVariable doesn't collect pipeline-input binding errors
+        $All = @("abcdef", "", "uvwxyz" | Get-OZOStartSubString -Length 2 2>&1)
+        $Errors = @($All | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] })
+        $Results = @($All | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] })
+        $Errors.Count | Should -Be 1
+        $Errors[0].FullyQualifiedErrorId | Should -BeLike "ParameterArgumentValidationErrorEmptyStringNotAllowed,*"
+        $Results.Count | Should -Be 2
+        $Results[0] | Should -BeExactly "ab"
+        $Results[1] | Should -BeExactly "uv"
+    }
+    It "throws for a negative Length (characterisation of 1.2.1; open question)" {
+        { Get-OZOStartSubString -String "abc" -Length -1 } | Should -Throw
+    }
 }

@@ -5,7 +5,12 @@ BeforeAll {
     # Define a function that reads a file back as compressed JSON, so tests don't depend on each edition's indentation
     Function Get-OZOTestCompressedJson {
         Param ([String]$Path)
-        $Object = ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($Path))
+        # Read without enumerating a top-level array where ConvertFrom-Json can (PowerShell 7), so a one-element or empty array stays an array
+        If ((Get-Command -Name ConvertFrom-Json).Parameters.ContainsKey("NoEnumerate") -eq $true) {
+            $Object = ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($Path)) -NoEnumerate
+        } Else {
+            $Object = ConvertFrom-Json -InputObject ([System.IO.File]::ReadAllText($Path))
+        }
         # Determine if the JSON is an array; Windows PowerShell 5.1 wraps it in a PSObject that ConvertTo-Json writes as {"value":...,"Count":...}
         If ($Object -is [Array]) {
             $Object = $Object.PSObject.BaseObject
@@ -31,6 +36,33 @@ Describe "Convert-OZOJsonStringToFile" {
         $Bytes[0] | Should -Be ([Byte][char]'{')
         [System.IO.File]::ReadAllText($script:Path) | Should -Match '\r?\n$'
     }
+    It "keeps the default encoding of 1.2.1 for non-ASCII text (D4: ANSI on 5.1, UTF-8 without BOM on 7)" {
+        Convert-OZOJsonStringToFile -Path $script:Path -JsonString ('{"n":"' + [char]0x00E9 + '"}')
+        $Bytes = [System.IO.File]::ReadAllBytes($script:Path)
+        $Bytes[0] | Should -Be ([Byte][char]'{')
+        If ($PSVersionTable.PSEdition -eq "Core") {
+            $Expected = [System.Text.Encoding]::UTF8.GetBytes([String][char]0x00E9)
+        } Else {
+            $Expected = [System.Text.Encoding]::Default.GetBytes([String][char]0x00E9)
+        }
+        # Find the bytes of the e-acute in the file
+        $Text = ($Bytes | ForEach-Object { $_.ToString("X2") }) -join " "
+        $Text | Should -BeLike ("*" + (($Expected | ForEach-Object { $_.ToString("X2") }) -join " ") + "*")
+        If ($PSVersionTable.PSEdition -ne "Core") {
+            $Bytes | Should -Not -Contain 0xC3
+        }
+    }
+    It "overwrites an existing file<Label>" -ForEach @(
+        @{ Label = ""; Encoding = $null }
+        @{ Label = " with -Encoding UTF8NoBOM"; Encoding = "UTF8NoBOM" }
+        @{ Label = " with -Encoding Unicode"; Encoding = "Unicode" }
+    ) {
+        $Arguments = @{ Path = $script:Path }
+        If ($null -ne $Encoding) { $Arguments.Encoding = $Encoding }
+        Convert-OZOJsonStringToFile @Arguments -JsonString '{"long":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}'
+        Convert-OZOJsonStringToFile @Arguments -JsonString '{"b":2}'
+        Get-OZOTestCompressedJson -Path $script:Path | Should -BeExactly '{"b":2}'
+    }
     It "throws for invalid JSON" {
         { Convert-OZOJsonStringToFile -Path $script:Path -JsonString '{"a":' } | Should -Throw
     }
@@ -49,7 +81,26 @@ Describe "Convert-OZOJsonStringToFile" {
         }
         It "keeps a one-element top-level array as an array (B9)" {
             Convert-OZOJsonStringToFile -Path $script:Path -JsonString '[{"a":1}]'
-            ([System.IO.File]::ReadAllText($script:Path)).Trim() | Should -Match '^\[[\s\S]*\]$'
+            Get-OZOTestCompressedJson -Path $script:Path | Should -BeExactly '[{"a":1}]'
+        }
+        It "keeps an empty top-level array (B9)" {
+            Convert-OZOJsonStringToFile -Path $script:Path -JsonString '[]'
+            Get-OZOTestCompressedJson -Path $script:Path | Should -BeExactly '[]'
+        }
+        It "rejects a -Depth of <Depth>" -ForEach @(
+            @{ Depth = 0 }
+            @{ Depth = 101 }
+        ) {
+            # Assert the validation error itself: 1.2.1 also threw (no -Depth parameter), and so would ConvertTo-Json without the ValidateRange
+            { Convert-OZOJsonStringToFile -Path $script:Path -JsonString '{"a":1}' -Depth $Depth } | Should -Throw -ErrorId "ParameterArgumentValidationError,Convert-OZOJsonStringToFile"
+            Test-Path -LiteralPath $script:Path | Should -BeFalse
+        }
+        It "accepts a -Depth of <Depth> and writes <Expected>" -ForEach @(
+            @{ Depth = 1; Expected = '{"a":{"b":"@{c=1}"}}' }
+            @{ Depth = 100; Expected = '{"a":{"b":{"c":1}}}' }
+        ) {
+            Convert-OZOJsonStringToFile -Path $script:Path -JsonString '{"a":{"b":{"c":1}}}' -Depth $Depth -WarningAction SilentlyContinue
+            Get-OZOTestCompressedJson -Path $script:Path | Should -BeExactly $Expected
         }
         It "writes a file whose name contains square brackets (B12)" {
             $BracketPath = Join-Path -Path $TestDrive -ChildPath "out[1].json"
@@ -90,6 +141,13 @@ Describe "Convert-OZOJsonStringToFile" {
             $Bytes = [System.IO.File]::ReadAllBytes($script:Path)
             $Bytes[1] | Should -Be 0xC3
             $Bytes[2] | Should -Be 0xA9
+        }
+        It "writes a file whose name contains square brackets" {
+            $BracketPath = Join-Path -Path $TestDrive -ChildPath "enc[1].json"
+            Convert-OZOJsonStringToFile -Path $BracketPath -JsonString '{"a":1}' -Encoding UTF8BOM
+            Test-Path -LiteralPath $BracketPath | Should -BeTrue
+            [System.IO.File]::ReadAllBytes($BracketPath)[0] | Should -Be 0xEF
+            Get-OZOTestCompressedJson -Path $BracketPath | Should -BeExactly '{"a":1}'
         }
         It "rejects an unknown encoding" {
             { Convert-OZOJsonStringToFile -Path $script:Path -JsonString '{"a":1}' -Encoding "EBCDIC" } | Should -Throw

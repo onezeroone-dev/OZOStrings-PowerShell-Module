@@ -379,19 +379,13 @@ Function Get-OZOIndexSubString {
         } ElseIf ($Index -lt $String.Length) {
             # Index is less than the length of String; convert it to a zero-based start in a new variable, because Index must stay unchanged for the next pipeline item
             [Int32]$StartIndex = $Index - 1
-            # Determine if StartIndex is less than the length of String
-            If ($StartIndex -lt $String.Length) {
-                # StartIndex is less than the length of String; determine if Length characters remain from StartIndex to the end of String
-                If ($Length -le ($String.Length - $StartIndex)) {
-                    # Length characters remain; return Length characters from StartIndex
-                    return $String.Substring($StartIndex,$Length)
-                } Else {
-                    # Fewer than Length characters remain; return the rest of String from StartIndex
-                    return $String.Substring($String.Length - ($String.Length - $StartIndex))
-                }
+            # Determine if Length characters remain from StartIndex to the end of String
+            If ($Length -le ($String.Length - $StartIndex)) {
+                # Length characters remain; return Length characters from StartIndex
+                return $String.Substring($StartIndex,$Length)
             } Else {
-                # StartIndex is not less than the length of String; return the original string
-                return $String
+                # Fewer than Length characters remain; return the rest of String from StartIndex
+                return $String.Substring($String.Length - ($String.Length - $StartIndex))
             }
         }
     }

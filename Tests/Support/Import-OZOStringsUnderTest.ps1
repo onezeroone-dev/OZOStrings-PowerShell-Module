@@ -28,7 +28,7 @@ Function Invoke-OZOTestWithTimeout {
         .SYNOPSIS
         Runs a script block in a new runspace that has the module under test loaded, and stops it after a timeout.
         .DESCRIPTION
-        Returns an object with Completed (false when the timeout stopped the call), Output (the objects the script block wrote, unenumerated in a list) and Error (the terminating error's message, if any).
+        Returns an object with Completed (false when the timeout stopped the call), Output (the objects the script block wrote, unenumerated in a list), Error (the terminating error's message and the text of every non-terminating error, joined; empty when there were none) and HadErrors (true when the call wrote or threw any error).
         .PARAMETER ScriptBlock
         The code to run. It receives ArgumentList as its arguments.
         .PARAMETER ArgumentList
@@ -53,17 +53,22 @@ Function Invoke-OZOTestWithTimeout {
         # Start the call and wait for it, up to the timeout
         $Handle = $PowerShell.BeginInvoke()
         If ($Handle.AsyncWaitHandle.WaitOne([TimeSpan]::FromSeconds($TimeoutSeconds)) -eq $false) {
-            # Timed out; stop the call and report it
+            # Timed out; stop the call. Stop() blocks until the call ends; a PowerShell loop checks for stopping between statements, so it ends
             $PowerShell.Stop()
-            return [PSCustomObject]@{ Completed = $false; Output = $null; Error = "Timed out after $TimeoutSeconds seconds" }
+            return [PSCustomObject]@{ Completed = $false; Output = $null; Error = ("Timed out after " + $TimeoutSeconds + " seconds"); HadErrors = $true }
         }
-        # Finished; collect the output, or the terminating error
+        # Finished; collect the output, or the terminating error, then the non-terminating errors
+        $Output = $null
+        $Messages = New-Object -TypeName System.Collections.Generic.List[String]
         Try {
             $Output = $PowerShell.EndInvoke($Handle)
-            return [PSCustomObject]@{ Completed = $true; Output = $Output; Error = $null }
         } Catch {
-            return [PSCustomObject]@{ Completed = $true; Output = $null; Error = $_.Exception.Message }
+            $Messages.Add($_.Exception.Message)
         }
+        ForEach ($ErrorRecord in @($PowerShell.Streams.Error)) {
+            $Messages.Add($ErrorRecord.ToString())
+        }
+        return [PSCustomObject]@{ Completed = $true; Output = $Output; Error = ($Messages -join "; "); HadErrors = ($PowerShell.HadErrors -or $Messages.Count -gt 0) }
     } Finally {
         $PowerShell.Dispose()
         # Release the memory that a runaway call may have taken
