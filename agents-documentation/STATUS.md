@@ -17,6 +17,12 @@ in pwsh 7.6.10 and Windows PowerShell 5.1.26100.
 Test command (repo root): `pwsh -NoProfile -File .\Tests\Invoke-UnitTests.ps1`
 and `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Tests\Invoke-UnitTests.ps1`.
 
+**After this handoff (2026-12-08):** Commela added
+`Documentation/Verified-Upgrade.md` and replaced the CHANGELOG's unsafe
+upgrade steps with a pointer to it (PaulBlart's finding M2; procedure by
+Pshelly, reviewed by PaulBlart). Docs only; the unit suite still passes in
+both editions (Commela's run), so Contesta's verdict above stands.
+
 ## Blocker
 
 None. merge-release waits for the human's go-ahead.
