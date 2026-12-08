@@ -36,7 +36,8 @@ anyone new. Commela builds the credits in the repo's root README from this
 list, so keep it accurate and don't remove past contributors.
 
 - Claude (consultant): onboarding setup and coordination
-- Pshelly: PowerShell expert; onboarding plan
+- Pshelly: PowerShell expert; onboarding plan, 1.3.0 code fixes and Pester suite
+- Commela: comments and documentation; 1.3.0 comment, help, README and Documentation pass
 
 ## Project handoff rules
 
