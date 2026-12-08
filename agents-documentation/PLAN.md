@@ -11,14 +11,18 @@ pwsh 7 and Windows PowerShell 5.1.
 
 Legend: `[x]` done · `[~]` in progress · `[ ]` pending · `[-]` dropped
 
-- [~] **M1: Understand the project**: agents know each function's contract
-  and where it breaks. Onboarding docs written 2026-12-04. Plan:
+- [x] **M1: Understand the project** (2026-12-08): every function's
+  contract is pinned by tests; KNOWLEDGE.md. Plan:
   [plans/ozostrings-powershell-module-onboarding-plan-1.md](plans/ozostrings-powershell-module-onboarding-plan-1.md)
-- [ ] **M2: Initial code review**: Pshelly's findings, grouped must fix /
-  should fix / consider, agreed with the human (plan section B).
-- [ ] **M3: Comments and documentation pass with Commela** (plan section C).
-- [ ] **M4: Automated test suite**: CRITICAL, there are no tests today
-  (plan section D). Recommended before the M2 fixes.
+- [x] **M2: Initial code review** (2026-12-08): bugs B1-B12 fixed in
+  1.3.0 under the consultant's broken-to-correct rule (D3-D5, D7); behaviour
+  changes for working input held for the human (D6).
+- [x] **M3: Comments and documentation pass with Commela** (2026-12-08):
+  help, Documentation pages, README; Lawra's licence check passed.
+- [x] **M4: Automated test suite** (2026-12-08): Pester suite, 163 passed
+  and 1 edition-specific skip in each edition; Contesta Green and sound.
+- [ ] **M5: Release 1.3.0**: waits for the human's go-ahead for
+  merge-release; the human signs and publishes.
 
 ## Plan variants
 

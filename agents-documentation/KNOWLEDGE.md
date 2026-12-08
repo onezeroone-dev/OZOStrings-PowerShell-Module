@@ -53,8 +53,8 @@ Labels: **Verified** (observed or tested, with evidence) · **Inferred**
   Strict mode on. **Verified** 2026-12-08.
 - All functions are advanced, with `Process` blocks for pipeline input
   (D5). **Verified** by tests.
-- The README's "Logging" section says messages go to the event log through
-  OZOLogger, but the module has no logging and no OZOLogger dependency.
+- The module does no logging and has no OZOLogger dependency; Commela
+  removed the README's misleading "Logging" section on 2026-12-08.
   **Verified** by reading.
 
 ## Pitfalls and fixes
@@ -117,3 +117,30 @@ describe 1.2.1.
 
 - None open. (The one-element top-level array hypothesis was confirmed in
   both editions on 2026-12-08 and fixed as B9.)
+
+## Mutants (2026-12-08; harnesses in the scratchpad, not kept)
+
+Contesta's official rerun at 075face (full suite per mutant, both editions,
+child-process Pester on a scratch copy): **M1/M2** ValidateRange removed
+from -Depth (each JSON function); **M3** `-ceq` to `-eq` (identical
+delimiters); **M4** no `-NoEnumerate` (killed on 7 only, expected); **M5**
+no BaseObject unwrap (5.1 only, expected); **M6** default encoding UTF-8
+with BOM; **M7/M8** append instead of overwrite; **M9** Start-only uses the
+last Start; **M10** nothing written for an empty list; **M11** stray
+Write-Error; **M12** Index equal to Length honours Length 0; **N1** unwrap
+removed in FileToString (5.1 only); **N2** `-Compress` dropped; **N3**
+`-Path` instead of `-LiteralPath`; **N4** bare file name rejected; **N5/N6**
+catch swallows the error; **N7/N8** default Depth 2; **N9** Unicode without
+BOM; **N10** UTF8NoBOM writes a BOM; **N11** `-Encoding` path not resolved;
+**N12** final line break dropped; **N13** greedy pair match; **N14**
+identical loop includes the last part; **N16** Start not escaped; **N17**
+End-only uses the last End; **N18** Start-only not found returns ""; **N20**
+neither found returns ""; **N21** Index 0 differs from 1; **N22** Index off
+by one; **N23** rest-of-string returns the whole string; **N24** Reverse
+doesn't reverse; **N25** Process block becomes End; **N26** strict mode
+removed; **N27** Reverse not exported; **N28** helper enumerates; **N30**
+EndSubString altered; **N31** StartSubString one short: all **killed**.
+Survivors: **N15** identical branch at `-ge 2` and **N29** EndSubString
+`-le` to `-lt` (both equivalent); **N19** (first End instead of last) and
+**N32** (ValidateSet removed from `-Encoding`) survived, and Pshelly then
+added tests that kill both (4b4f149, verified in both editions).

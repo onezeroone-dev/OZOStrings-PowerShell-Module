@@ -1,47 +1,54 @@
 # Status: resume here
 
-Last handoff: 2026-12-04
+Last handoff: 2026-12-08
 
-The project is in **onboarding**. Agents had not worked on it before
-2026-12-04. Pshelly read the module, manifest and docs, ran
-PSScriptAnalyzer, and probed every function in child sessions. Several bugs
-are confirmed, the worst being an **infinite loop** in
-`Get-OZODelimiterSubString` when start and end delimiters are the same (one
-of its own documented examples), and **silent JSON truncation** in both JSON
-functions (see [KNOWLEDGE.md](KNOWLEDGE.md#pitfalls-and-fixes)). The repo
-has **no automated tests**. No code or project docs have been changed.
+OZOStrings **1.3.0** is ready for release on `development`. Pshelly built a
+Pester suite (committed before any fix), then fixed the verified bugs B1-B12
+(infinite loop with identical delimiters, undefined variables, regex
+delimiters, `[Char]` widened to `[String]`, JSON truncation and arrays,
+pipeline input, bracketed paths) under the consultant's broken-to-correct
+rule (D3-D5, D7). Behaviour that changes output for input that works today
+is held for the human (D6). Commela did the comments, help, Documentation
+pages and README; Lawra passed the notices; Contesta's verdict is **Green
+and sound** (her mutants are in [KNOWLEDGE.md](KNOWLEDGE.md)). Final run:
+163 passed, 1 skipped (the other edition's characterisation test), exit 0,
+in pwsh 7.6.10 and Windows PowerShell 5.1.26100.
+
+Test command (repo root): `pwsh -NoProfile -File .\Tests\Invoke-UnitTests.ps1`
+and `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Tests\Invoke-UnitTests.ps1`.
 
 ## Blocker
 
-None.
+None. merge-release waits for the human's go-ahead.
 
 ## Next steps
 
-0. **Context (2026-12-07):** this repo is part of the PowerShell modules
-   pass in OZO Systems Automation (global STATUS). Apply the licence
-   notices from
-   `~/Git/Orchestrator/claude/global-projects/ozo-systems-automation/LICENCE-SWEEP-2026-12-07.md`
-   and convert the UTF-16 manifest to UTF-8 with BOM (OVERVIEW decision);
-   OZOLogger-PowerShell-Module is the finished model (tests, runner,
-   README, SECURITY.md, `.gitattributes`). Private vulnerability reporting
-   is on.
-
-1. Read the onboarding plan,
-   [plans/ozostrings-powershell-module-onboarding-plan-1.md](plans/ozostrings-powershell-module-onboarding-plan-1.md),
-   and confirm its scope with the human.
-2. Do milestone M4 (Pester suite), plan section D, starting with
-   characterisation tests for the verified bugs. CRITICAL.
-3. Do milestone M2 (initial code review), plan section B; agree the fix
-   list with the human first.
-4. Do milestone M3 with Commela, plan section C.
+1. **Ask the human:** "OK to run merge-release for OZOStrings v1.3.0?" If
+   yes, run the `merge-release` skill (CHANGELOG 1.3.0 is dated
+   2026-Dec-08; correct it if the release is later). The human signs and
+   publishes to the PowerShell Gallery.
+2. After the human answers the D6 questions below, implement any agreed
+   change in a 1.4.0 (each with a test; the characterisation tests that
+   pin today's behaviour show exactly what changes).
 
 ## Done but unverified
 
-- Nothing. No code changed.
+- Linux and macOS: the manifest declares Core, but the suite has only run
+  on Windows (D5).
+- Commela renamed `Documentation/Get-OZODelimiterSubstring.md` to
+  `Get-OZODelimiterSubString.md`; check on GitHub after the merge that only
+  the new name exists (Windows is case-insensitive).
 
-## Open questions
+## Open questions (D6 and D7)
 
-- Answered 2026-12-07 (D2): the JSON functions fix the depth by default
-  and gain an optional `-Depth` parameter.
-- `Get-OZOIndexSubString` treats `-Index` as 1-based (0 and 1 mean the same
-  thing). Is that the intended contract? The docs don't say.
+- `Get-OZOIndexSubString`: `-Index` is 1-based and 0 means 1; past the end
+  returns nothing; `-Index` equal to the length returns the last character
+  whatever `-Length` is; negative `-Index` or `-Length` throws. Intended?
+- `Convert-OZOJsonFileToString` on 5.1 reads BOM-less UTF-8 as ANSI.
+  Fixing it changes how ANSI files read on 5.1. Change, or document only?
+- `Get-OZODelimiterSubString` with both delimiters, when only End is found,
+  returns the text before the **last** End; with `-End` alone, the first.
+  Make them consistent?
+- Smaller: `[ValidateRange]` on `-Length`/`-Index`; `SupportsShouldProcess`
+  on `Convert-OZOJsonStringToFile`; surrogate pairs in
+  `Get-OZOReverseString`; an empty file in `Convert-OZOJsonFileToString`.
