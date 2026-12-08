@@ -12,17 +12,31 @@ Labels: **Verified** (observed or tested, with evidence) · **Inferred**
 
   Exit 0 only when the whole run passed; refuses an elevated session; warns
   about each skipped test. Files are written only in TestDrive.
-  **Verified** 2026-12-08: pwsh 7.6.10 138 passed; 5.1 137 passed, 1 skipped
-  (the BOM-less UTF-8 read, D6); both exit 0.
+  **Verified** 2026-12-08 after Contesta's audit fixes: pwsh 7.6.10 and 5.1
+  each 162 passed, 1 skipped (an edition-specific characterisation of the
+  BOM-less UTF-8 read, D6; each edition skips the other's); both exit 0.
 - **Calls that could hang** go through `Invoke-OZOTestWithTimeout` in
   `Tests/Support/Import-OZOStringsUnderTest.ps1` (new runspace, 5 s timeout,
-  then `Stop()` and a garbage collection). With 10 s timeouts, Windows
+  then `Stop()` and a garbage collection; `Error` also carries
+  non-terminating errors and `HadErrors` is returned). Every call that can
+  reach the identical-delimiter loop must be guarded: an unguarded one
+  (`aXbxcXd`, `X`/`x`) hung the whole pwsh 7 run on 1.2.1. With 10 s
+  timeouts, Windows
   PowerShell 5.1 exited (code 2, no summary) after two runaway calls on
   1.2.1, presumably from the runaway list's memory (**Inferred**).
 - **Test IDs:** titles carry the bug IDs B1 to B12 from DECISIONS.md D3 to
-  D5; the tests in each "Fixed in 1.3.0" context failed on 1.2.1
-  (characterisation run, commit "Add Pester suite...": 53 failures on 7, 55
-  on 5.1, including module and licence checks).
+  D5; the tests in each "Fixed in 1.3.0" context failed on 1.2.1. First
+  characterisation run (commit "Add Pester suite..."): 53 failures on 7, 55
+  on 5.1. Current suite on 1.2.1 (2026-12-08): exit 74 on 7; exit 103 on 5.1
+  (an earlier 5.1 run gave 74; the runaway calls make 5.1 vary), including
+  module and licence checks.
+- **Mutation check** (2026-12-08, both editions, Pester in a child process
+  per mutant, `.psm1` restored from its bytes by absolute path): 12 mutants
+  (ValidateRange removed x2, `-ceq` to `-eq`, no `-NoEnumerate`, no
+  `BaseObject` unwrap, default encoding to UTF-8 BOM, appending instead of
+  overwriting x2, Start-only on the last Start, nothing written for an empty
+  list, a stray `Write-Error`, Index equal to Length honouring Length 0) all
+  killed; `-NoEnumerate` only matters on 7 and the unwrap only on 5.1.
 - **Static checks:** `Invoke-ScriptAnalyzer -Path . -Recurse -Settings
   .\PSScriptAnalyzerSettings.psd1`. **Verified** 2026-12-08
   (PSScriptAnalyzer 1.25.0): 0 findings, also at Information severity.
