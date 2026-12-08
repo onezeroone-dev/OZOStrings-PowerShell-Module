@@ -64,10 +64,11 @@ Describe "Convert-OZOJsonStringToFile" {
         Get-OZOTestCompressedJson -Path $script:Path | Should -BeExactly '{"b":2}'
     }
     It "throws for invalid JSON" {
-        { Convert-OZOJsonStringToFile -Path $script:Path -JsonString '{"a":' } | Should -Throw
+        { Convert-OZOJsonStringToFile -Path $script:Path -JsonString '{"a":' } | Should -Throw -ErrorId "System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand"
+        Test-Path -LiteralPath $script:Path | Should -BeFalse
     }
     It "rejects a path whose folder doesn't exist" {
-        { Convert-OZOJsonStringToFile -Path (Join-Path -Path $TestDrive -ChildPath "missing\out.json") -JsonString '{"a":1}' } | Should -Throw
+        { Convert-OZOJsonStringToFile -Path (Join-Path -Path $TestDrive -ChildPath "missing\out.json") -JsonString '{"a":1}' } | Should -Throw -ErrorId "ParameterArgumentValidationError,Convert-OZOJsonStringToFile"
     }
 
     Context "Fixed in 1.3.0 (each failed on 1.2.1)" {
@@ -150,7 +151,8 @@ Describe "Convert-OZOJsonStringToFile" {
             Get-OZOTestCompressedJson -Path $BracketPath | Should -BeExactly '{"a":1}'
         }
         It "rejects an unknown encoding" {
-            { Convert-OZOJsonStringToFile -Path $script:Path -JsonString '{"a":1}' -Encoding "EBCDIC" } | Should -Throw
+            { Convert-OZOJsonStringToFile -Path $script:Path -JsonString '{"a":1}' -Encoding "EBCDIC" } | Should -Throw -ErrorId "ParameterArgumentValidationError,Convert-OZOJsonStringToFile"
+            Test-Path -LiteralPath $script:Path | Should -BeFalse
         }
     }
 }

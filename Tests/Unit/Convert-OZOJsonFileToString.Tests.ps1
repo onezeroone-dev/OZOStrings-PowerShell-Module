@@ -58,10 +58,10 @@ Describe "Convert-OZOJsonFileToString" {
     }
     It "throws for invalid JSON" {
         $Path = Write-OZOTestJsonFile -Json '{"a":'
-        { Convert-OZOJsonFileToString -Path $Path } | Should -Throw
+        { Convert-OZOJsonFileToString -Path $Path } | Should -Throw -ErrorId "System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand"
     }
     It "rejects a path that doesn't exist" {
-        { Convert-OZOJsonFileToString -Path (Join-Path -Path $TestDrive -ChildPath "missing.json") } | Should -Throw
+        { Convert-OZOJsonFileToString -Path (Join-Path -Path $TestDrive -ChildPath "missing.json") } | Should -Throw -ErrorId "ParameterArgumentValidationError,Convert-OZOJsonFileToString"
     }
 
     Context "Fixed in 1.3.0 (each failed on 1.2.1)" {

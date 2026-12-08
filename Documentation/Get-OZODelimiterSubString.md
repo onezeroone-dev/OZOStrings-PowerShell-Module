@@ -105,6 +105,7 @@ server02
 This command returns one list for each piped string, and `ForEach-Object` shows the text before the first full stop in each.
 
 ## Parameters
+
 ### -End
 
 Specifies the end delimiter. When you use `End` without `Start`, the function returns the text before the first `End`, or the original string if it doesn't contain `End`. When you use `End` with `Start` and the string doesn't contain `End`, the function returns the text after the first `Start`.

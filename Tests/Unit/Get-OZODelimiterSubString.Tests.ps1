@@ -57,6 +57,7 @@ Describe "Get-OZODelimiterSubString" {
             @{ String = "{}"; Start = "{"; End = "}"; Expected = @(); Description = "an empty pair (no result)" }
             @{ String = "a:b"; Start = ":"; End = ":"; Expected = @(); Description = "identical delimiters found once (no result)" }
             @{ String = "f(x)"; Start = "("; End = ")"; Expected = @("x"); Description = "regex metacharacters" }
+            @{ String = "a}b}c"; Start = "{"; End = "}"; Expected = @("a}b"); Description = "both, only End found twice (last End; open question D6)" }
         ) {
             $Arguments = @{ String = $String }
             If ($null -ne $Start) { $Arguments.Start = $Start }
@@ -102,6 +103,8 @@ Describe "Get-OZODelimiterSubString" {
             $Run = Invoke-OZOTestWithTimeout -ScriptBlock { Get-OZODelimiterSubString -String "aXbxcXd" -Start "X" -End "x" }
             $Run.Completed | Should -BeTrue
             $Run.Error | Should -BeNullOrEmpty
+            $Run.HadErrors | Should -BeFalse
+            @($Run.Output).Count | Should -Be 1
             $List = $Run.Output[0]
             $List.Count | Should -Be 1
             $List[0] | Should -BeExactly "b"

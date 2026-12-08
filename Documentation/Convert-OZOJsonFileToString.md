@@ -47,6 +47,7 @@ Convert-OZOJsonFileToString -Path "$env:TEMP\nested.json" -Depth 1
 The first command writes a JSON file nested three levels deep. The second command keeps one level of nested objects and converts the deeper object to its string form. PowerShell 7 also shows a warning that the JSON was truncated; Windows PowerShell 5.1 doesn't.
 
 ## Parameters
+
 ### -Depth
 
 Specifies how many levels of nested objects to keep, from 1 to 100. The default is 100.

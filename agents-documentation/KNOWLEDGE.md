@@ -13,7 +13,7 @@ Labels: **Verified** (observed or tested, with evidence) · **Inferred**
   Exit 0 only when the whole run passed; refuses an elevated session; warns
   about each skipped test. Files are written only in TestDrive.
   **Verified** 2026-12-08 after Contesta's audit fixes: pwsh 7.6.10 and 5.1
-  each 162 passed, 1 skipped (an edition-specific characterisation of the
+  each 163 passed, 1 skipped (after Contesta's second audit) (an edition-specific characterisation of the
   BOM-less UTF-8 read, D6; each edition skips the other's); both exit 0.
 - **Calls that could hang** go through `Invoke-OZOTestWithTimeout` in
   `Tests/Support/Import-OZOStringsUnderTest.ps1` (new runspace, 5 s timeout,
