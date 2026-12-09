@@ -155,4 +155,59 @@ Describe "Convert-OZOJsonStringToFile" {
             Test-Path -LiteralPath $script:Path | Should -BeFalse
         }
     }
+
+    Context "-WhatIf and -Confirm (new in 1.4.0, D8; each failed on 1.3.0)" {
+        It "declares SupportsShouldProcess with a ConfirmImpact of Medium" {
+            $Command = Get-Command -Name Convert-OZOJsonStringToFile
+            $Command.Parameters.ContainsKey("WhatIf") | Should -BeTrue
+            $Command.Parameters.ContainsKey("Confirm") | Should -BeTrue
+            $Binding = $Command.ScriptBlock.Attributes | Where-Object { $_ -is [System.Management.Automation.CmdletBindingAttribute] }
+            $Binding.ConfirmImpact | Should -Be ([System.Management.Automation.ConfirmImpact]::Medium)
+        }
+        It "writes no new file with -WhatIf<Label>" -ForEach @(
+            @{ Label = ""; Encoding = $null }
+            @{ Label = " and -Encoding UTF8BOM"; Encoding = "UTF8BOM" }
+        ) {
+            $Arguments = @{ Path = $script:Path; JsonString = '{"a":1}'; WhatIf = $true }
+            If ($null -ne $Encoding) { $Arguments.Encoding = $Encoding }
+            $Output = @(Convert-OZOJsonStringToFile @Arguments)
+            $Output.Count | Should -Be 0
+            Test-Path -LiteralPath $script:Path | Should -BeFalse
+        }
+        It "leaves an existing file unchanged with -WhatIf<Label>" -ForEach @(
+            @{ Label = ""; Encoding = $null }
+            @{ Label = " and -Encoding Unicode"; Encoding = "Unicode" }
+        ) {
+            [System.IO.File]::WriteAllText($script:Path, '{"old":true}')
+            $Before = (Get-FileHash -LiteralPath $script:Path).Hash
+            $Arguments = @{ Path = $script:Path; JsonString = '{"new":true}'; WhatIf = $true }
+            If ($null -ne $Encoding) { $Arguments.Encoding = $Encoding }
+            Convert-OZOJsonStringToFile @Arguments
+            (Get-FileHash -LiteralPath $script:Path).Hash | Should -Be $Before
+        }
+        It "still checks the JSON under -WhatIf" {
+            { Convert-OZOJsonStringToFile -Path $script:Path -JsonString '{"a":' -WhatIf } | Should -Throw -ErrorId "System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand"
+        }
+        It "writes the file with -Confirm:`$false" {
+            Convert-OZOJsonStringToFile -Path $script:Path -JsonString '{"a":1}' -Confirm:$false
+            Get-OZOTestCompressedJson -Path $script:Path | Should -BeExactly '{"a":1}'
+        }
+        It "names the operation and the target file in the -WhatIf message (Contesta's mutant A25)" {
+            # The message goes to the host, not a stream, so run the call in a child process of the same edition and read its standard output
+            $Target = Join-Path -Path $TestDrive -ChildPath "whatif-target.json"
+            $Script = Join-Path -Path $TestDrive -ChildPath "whatif.ps1"
+            Set-Content -LiteralPath $Script -Value @(
+                'Param ([String]$Manifest, [String]$Target)'
+                'Import-Module -Name $Manifest -Force -ErrorAction Stop'
+                'Convert-OZOJsonStringToFile -Path $Target -JsonString ''{"a":1}'' -WhatIf'
+            )
+            $Executable = (Get-Process -Id $PID).Path
+            $Output = @(& $Executable -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $Script -Manifest $OZOTestPsd1Path -Target $Target 2>&1)
+            $LASTEXITCODE | Should -Be 0
+            $Text = $Output -join "`n"
+            $Text | Should -Not -BeNullOrEmpty
+            $Text | Should -Match ('What if: Performing the operation "Write JSON file" on target "' + [Regex]::Escape($Target) + '"')
+            Test-Path -LiteralPath $Target | Should -BeFalse
+        }
+    }
 }

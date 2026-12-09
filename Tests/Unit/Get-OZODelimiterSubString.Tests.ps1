@@ -57,7 +57,7 @@ Describe "Get-OZODelimiterSubString" {
             @{ String = "{}"; Start = "{"; End = "}"; Expected = @(); Description = "an empty pair (no result)" }
             @{ String = "a:b"; Start = ":"; End = ":"; Expected = @(); Description = "identical delimiters found once (no result)" }
             @{ String = "f(x)"; Start = "("; End = ")"; Expected = @("x"); Description = "regex metacharacters" }
-            @{ String = "a}b}c"; Start = "{"; End = "}"; Expected = @("a}b"); Description = "both, only End found twice (last End; open question D6)" }
+            @{ String = "a}b}c"; Start = "{"; End = "}"; Expected = @("a"); Description = "both, only End found twice (first End since 1.4.0, D8)" }
         ) {
             $Arguments = @{ String = $String }
             If ($null -ne $Start) { $Arguments.Start = $Start }
@@ -173,6 +173,66 @@ Describe "Get-OZODelimiterSubString" {
             $Lists.Count | Should -Be 2
             $Lists[0][0] | Should -BeExactly "b"
             $Lists[1][0] | Should -BeExactly "d"
+        }
+    }
+
+    Context "Changed in 1.4.0 (D8; each failed on 1.3.0)" {
+        It "returns the text before the first End when only End is found with both delimiters given" {
+            $List = Get-OZODelimiterSubString -String "a]b]c" -Start "[" -End "]"
+            $List.Count | Should -Be 1
+            $List[0] | Should -BeExactly "a"
+        }
+        It "gives the same result as End alone when only End is found: '<String>'" -ForEach @(
+            @{ String = "a]b]c" }
+            @{ String = "x`nab]c]d" }
+            @{ String = "a]]b" }
+        ) {
+            $Both = Get-OZODelimiterSubString -String $String -Start "[" -End "]"
+            $EndOnly = Get-OZODelimiterSubString -String $String -End "]"
+            $Both.Count | Should -Be 1
+            $Both[0] | Should -BeExactly $EndOnly[0]
+        }
+    }
+
+    Context "Line breaks with both delimiters given (D9; each failed on 1.4.0 before D9)" {
+        It "finds a pair whose text holds a line break: '<Label>'" -ForEach @(
+            @{ Label = "[a LF b]"; String = "[a`nb]"; Start = "["; End = "]"; Expected = @("a`nb") }
+            @{ Label = "[a CRLF b]"; String = "[a`r`nb]"; Start = "["; End = "]"; Expected = @("a`r`nb") }
+            @{ Label = "two pairs, one across a line break"; String = "{x}`n{y`nz}"; Start = "{"; End = "}"; Expected = @("x", "y`nz") }
+        ) {
+            $List = Get-OZODelimiterSubString -String $String -Start $Start -End $End
+            $List.Count | Should -Be $Expected.Count
+            For ($Index = 0; $Index -lt $Expected.Count; $Index++) {
+                $List[$Index] | Should -BeExactly $Expected[$Index]
+            }
+        }
+        It "returns the rest of the string across a line break when only Start is found" {
+            $List = Get-OZODelimiterSubString -String "a[b`nc" -Start "[" -End "]"
+            $List.Count | Should -Be 1
+            $List[0] | Should -BeExactly "b`nc"
+        }
+        It "gives the same result as Start alone when only Start is found: '<Label>'" -ForEach @(
+            @{ Label = "LF"; String = "a[b`nc" }
+            @{ Label = "CRLF and a second Start"; String = "a[b`r`nc[d" }
+        ) {
+            $Both = Get-OZODelimiterSubString -String $String -Start "[" -End "]"
+            $StartOnly = Get-OZODelimiterSubString -String $String -Start "["
+            $Both.Count | Should -Be 1
+            $Both[0] | Should -BeExactly $StartOnly[0]
+        }
+    }
+
+    # Characterisation: passes on 1.3.0 and 1.4.0 by design; the human decided in D10 to keep it, because an End before the Start isn't a pair
+    Context "Every End before every Start (characterisation, D10)" {
+        It "returns one empty list for '<String>' (no pair; passes by design)" -ForEach @(
+            @{ String = "}a{" }
+            @{ String = "x}a{b" }
+        ) {
+            # Exactly one List[String] object, so an empty list can't pass on no output
+            $Output = @(Get-OZODelimiterSubString -String $String -Start "{" -End "}")
+            $Output.Count | Should -Be 1
+            $Output[0] -is [System.Collections.Generic.List[String]] | Should -BeTrue
+            $Output[0].Count | Should -Be 0
         }
     }
 }

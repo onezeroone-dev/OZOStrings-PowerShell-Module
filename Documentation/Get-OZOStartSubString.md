@@ -50,7 +50,7 @@ This command returns the first 8 characters of each piped string.
 
 ### -Length
 
-Specifies the number of characters to return.
+Specifies the number of characters to return, from 0 up. A negative `Length` is rejected when the parameters are bound.
 
 #### Parameter properties
 
@@ -116,6 +116,7 @@ This function returns one string for each input string.
 
 ## Notes
 
+- Before version 1.4.0, a negative `Length` failed with a .NET error instead of a parameter validation error.
 - Before version 1.3.0, the function processed only the last string piped to it.
 
 ## Related Links

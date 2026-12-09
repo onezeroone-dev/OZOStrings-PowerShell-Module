@@ -31,26 +31,45 @@ Describe "Convert-OZOJsonFileToString" {
         $Path = Write-OZOTestJsonFile -Json ('{"name":"' + [char]0x00E9 + [char]0x4E2D + '"}') -ByteOrderMark
         ((Convert-OZOJsonFileToString -Path $Path) | ConvertFrom-Json).name | Should -BeExactly ([String][char]0x00E9 + [char]0x4E2D)
     }
-    It "keeps Unicode text from a UTF-8 file without a byte order mark (PowerShell 7 only)" {
-        # Windows PowerShell 5.1's Get-Content reads a file without a byte order mark as ANSI, so the text is garbled there; fixing it would change how 5.1 reads ANSI files that work today, so it waits for the human (KNOWLEDGE.md)
-        If ($PSVersionTable.PSEdition -ne "Core") {
-            Set-ItResult -Skipped -Because "Windows PowerShell 5.1 reads UTF-8 without a byte order mark as ANSI; open question for the human"
-            return
+    Context "Changed in 1.4.0 (D8; the 5.1 rows and the empty file on 7 failed on 1.3.0)" {
+        It "keeps Unicode text from a UTF-8 file without a byte order mark, in both editions" {
+            # 1.3.0 read this as ANSI on Windows PowerShell 5.1; 1.4.0 always reads UTF-8 (RFC 8259)
+            $Path = Write-OZOTestJsonFile -Json ('{"name":"' + [char]0x00E9 + [char]0x4E2D + '"}')
+            ((Convert-OZOJsonFileToString -Path $Path) | ConvertFrom-Json).name | Should -BeExactly ([String][char]0x00E9 + [char]0x4E2D)
         }
-        $Path = Write-OZOTestJsonFile -Json ('{"name":"' + [char]0x00E9 + [char]0x4E2D + '"}')
-        ((Convert-OZOJsonFileToString -Path $Path) | ConvertFrom-Json).name | Should -BeExactly ([String][char]0x00E9 + [char]0x4E2D)
-    }
-    It "reads a UTF-8 file without a byte order mark as ANSI on Windows PowerShell 5.1 (characterisation; open question)" {
-        # Pins the 5.1 behaviour that D6 leaves for the human, so a change to it is a decision, not an accident
-        If ($PSVersionTable.PSEdition -eq "Core") {
-            Set-ItResult -Skipped -Because "this characterises Windows PowerShell 5.1 only"
-            return
+        It "honours a UTF-16 byte order mark" {
+            $Path = Join-Path -Path $TestDrive -ChildPath "utf16.json"
+            [System.IO.File]::WriteAllText($Path, ('{"name":"' + [char]0x00E9 + [char]0x4E2D + '"}'), (New-Object -TypeName System.Text.UnicodeEncoding -ArgumentList $false, $true))
+            ((Convert-OZOJsonFileToString -Path $Path) | ConvertFrom-Json).name | Should -BeExactly ([String][char]0x00E9 + [char]0x4E2D)
         }
-        $Text = [String][char]0x00E9 + [char]0x4E2D
-        $Path = Write-OZOTestJsonFile -Json ('{"name":"' + $Text + '"}')
-        $Expected = [System.Text.Encoding]::Default.GetString([System.Text.Encoding]::UTF8.GetBytes($Text))
-        $Expected | Should -Not -BeExactly $Text
-        ((Convert-OZOJsonFileToString -Path $Path) | ConvertFrom-Json).name | Should -BeExactly $Expected
+        It "reads an ANSI file with non-ASCII text as UTF-8, in both editions (documented in the CHANGELOG)" {
+            # 0xE9 is e-acute in Windows-1252 but not valid UTF-8, so it becomes the replacement character
+            $Path = Join-Path -Path $TestDrive -ChildPath "ansi.json"
+            [System.IO.File]::WriteAllBytes($Path, [Byte[]]@(0x7B, 0x22, 0x6E, 0x22, 0x3A, 0x22, 0xE9, 0x22, 0x7D))
+            ((Convert-OZOJsonFileToString -Path $Path) | ConvertFrom-Json).n | Should -BeExactly ([String][char]0xFFFD)
+        }
+        It "returns nothing for an empty file<Label>" -ForEach @(
+            @{ Label = ""; Bytes = [Byte[]]@() }
+            @{ Label = " with a byte order mark only"; Bytes = [Byte[]]@(0xEF, 0xBB, 0xBF) }
+            @{ Label = " holding only white space"; Bytes = [Byte[]]@(0x20, 0x0D, 0x0A, 0x09, 0x20) }
+        ) {
+            $Path = Join-Path -Path $TestDrive -ChildPath ("empty-" + [Guid]::NewGuid().ToString("N") + ".json")
+            [System.IO.File]::WriteAllBytes($Path, $Bytes)
+            [System.IO.File]::ReadAllBytes($Path).Count | Should -Be $Bytes.Count
+            $Results = @(Convert-OZOJsonFileToString -Path $Path)
+            $Results.Count | Should -Be 0
+        }
+        It "returns the text null in PowerShell 7 and nothing in Windows PowerShell 5.1 for a file holding just null (characterisation, D9)" {
+            # Kept and documented by the human's decision D9: valid JSON, rare, and either unification would be a guess
+            $Path = Write-OZOTestJsonFile -Json 'null'
+            $Results = @(Convert-OZOJsonFileToString -Path $Path)
+            If ($PSVersionTable.PSEdition -eq "Core") {
+                $Results.Count | Should -Be 1
+                $Results[0] | Should -BeExactly "null"
+            } Else {
+                $Results.Count | Should -Be 0
+            }
+        }
     }
     It "keeps a nested one-element array as an array" {
         $Path = Write-OZOTestJsonFile -Json '{"a":[{"b":[1]}]}'
@@ -103,6 +122,27 @@ Describe "Convert-OZOJsonFileToString" {
         It "reads a file whose name contains square brackets (B12)" {
             $Path = Write-OZOTestJsonFile -Json '{"a":1}' -Name "test[1].json"
             Convert-OZOJsonFileToString -Path $Path | Should -BeExactly '{"a":1}'
+        }
+    }
+
+    Context "Path resolution (Contesta's mutant A7)" {
+        BeforeAll {
+            # A unique name, so a regression that resolves against the process's folder (normally the repository root) can't find a file of the same name there
+            $script:RelativeName = "rel-" + [Guid]::NewGuid().ToString("N") + ".json"
+            $null = Write-OZOTestJsonFile -Json '{"a":1}' -Name $script:RelativeName
+        }
+        It "resolves a relative path against the current PowerShell location, not the process's folder" {
+            Test-Path -LiteralPath (Join-Path -Path ([System.Environment]::CurrentDirectory) -ChildPath $script:RelativeName) | Should -BeFalse
+            Push-Location -LiteralPath $TestDrive
+            Try {
+                $Result = Convert-OZOJsonFileToString -Path $script:RelativeName
+            } Finally {
+                Pop-Location
+            }
+            $Result | Should -BeExactly '{"a":1}'
+        }
+        It "reads a path on a PowerShell drive (TestDrive:)" {
+            Convert-OZOJsonFileToString -Path ("TestDrive:\" + $script:RelativeName) | Should -BeExactly '{"a":1}'
         }
     }
 }

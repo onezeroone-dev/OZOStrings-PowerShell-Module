@@ -2,59 +2,54 @@
 
 Last handoff: 2026-12-08
 
-OZOStrings **1.3.0** is ready for release on `development`. Pshelly built a
-Pester suite (committed before any fix), then fixed the verified bugs B1-B12
-(infinite loop with identical delimiters, undefined variables, regex
-delimiters, `[Char]` widened to `[String]`, JSON truncation and arrays,
-pipeline input, bracketed paths) under the consultant's broken-to-correct
-rule (D3-D5, D7). Behaviour that changes output for input that works today
-is held for the human (D6). Commela did the comments, help, Documentation
-pages and README; Lawra passed the notices; Contesta's verdict is **Green
-and sound** (her mutants are in [KNOWLEDGE.md](KNOWLEDGE.md)). Final run:
-163 passed, 1 skipped (the other edition's characterisation test), exit 0,
-in pwsh 7.6.10 and Windows PowerShell 5.1.26100.
+**1.4.0 is ready for merge-release on `development`.** It implements the
+human's answers to the D6 behaviour questions (D8), two follow-ups (D9) and
+keeps End-before-Start (D10); see [DECISIONS.md](DECISIONS.md). Pshelly
+wrote each change with a test that failed on 1.3.0; Commela reviewed the
+help, Documentation pages, CHANGELOG 1.4.0 row and README credits.
+Contesta's final official run: **Green and sound**, 204 passed, 1 skipped
+(the other edition's flag/zero-width-joiner test), exit 0, in pwsh 7.6.10
+and Windows PowerShell 5.1.26100.9818 (Pester 6.2.0); PSScriptAnalyzer 0
+findings; all 27 mutants killed (A1-A26, D10a; some in one edition only, as
+expected). Mutant IDs are in [KNOWLEDGE.md](KNOWLEDGE.md).
 
-Test command (repo root): `pwsh -NoProfile -File .\Tests\Invoke-UnitTests.ps1`
-and `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Tests\Invoke-UnitTests.ps1`.
+**Released before this:** v1.3.0 (2026-12-08), on GitHub and on the
+PowerShell Gallery, fully signed and verified by the consultant (the tool's
+`-VerifyOnly` and the independent Verified-Upgrade check).
 
-**After this handoff (2026-12-08):** Commela added
-`Documentation/Verified-Upgrade.md` and replaced the CHANGELOG's unsafe
-upgrade steps with a pointer to it (PaulBlart's finding M2; procedure by
-Pshelly, reviewed by PaulBlart). Docs only; the unit suite still passes in
-both editions (Commela's run), so Contesta's verdict above stands.
+Test commands (repo root): `pwsh -NoProfile -File '.\Tests\Invoke-UnitTests.ps1'`;
+for 5.1 from an agent's Bash tool, `env -u PSModulePath powershell.exe
+-NoProfile -ExecutionPolicy Bypass -File '.\Tests\Invoke-UnitTests.ps1'`
+(the `cmd /c "set "PSModulePath=" ..."` form fails from the agent's
+PowerShell tool; see `~/Git/Orchestrator/claude/knowledge/powershell-pitfalls.md`).
 
 ## Blocker
 
-None. merge-release waits for the human's go-ahead.
+None. The human asked (2026-12-08) for merge-release to follow this
+handoff once Contesta's results were good; they approve the drafts.
 
 ## Next steps
 
-1. **Ask the human:** "OK to run merge-release for OZOStrings v1.3.0?" If
-   yes, run the `merge-release` skill (CHANGELOG 1.3.0 is dated
-   2026-Dec-08; correct it if the release is later). The human signs and
-   publishes to the PowerShell Gallery.
-2. After the human answers the D6 questions below, implement any agreed
-   change in a 1.4.0 (each with a test; the characterisation tests that
-   pin today's behaviour show exactly what changes).
+1. **merge-release v1.4.0** (the `merge-release` skill): draft the squash
+   message and release notes from the CHANGELOG 1.4.0 row and D8-D10,
+   get the human's approval, merge, release, rebuild `development`. The
+   CHANGELOG is dated 2026-Dec-08; correct it if the release is later.
+2. **The human:** sign and publish 1.4.0 with OZO-Publish-PowerShell 2.0.0
+   (its config already says OZOStrings 1.4.0). Then verify as for 1.3.0:
+   `powershell.exe -NoProfile -File .\ozo-publish-powershell.ps1 -Name
+   OZOStrings -VerifyOnly` in that repo, plus the Verified-Upgrade steps
+   1-3 (`Documentation/Verified-Upgrade.md`) on a fresh `Save-Module`.
+3. Optional, Lawra: a light look at the README credits, which now cover
+   1.3.0 and 1.4.0 under one agent list (no licence changes in 1.4.0).
 
 ## Done but unverified
 
 - Linux and macOS: the manifest declares Core, but the suite has only run
   on Windows (D5).
-- Commela renamed `Documentation/Get-OZODelimiterSubstring.md` to
-  `Get-OZODelimiterSubString.md`; check on GitHub after the merge that only
-  the new name exists (Windows is case-insensitive).
+- `Convert-OZOJsonFileToString` with a non-filesystem provider path (such
+  as `Variable:`) no longer reads through that provider in 1.4.0 (Pshelly,
+  inferred, untested; not a supported use).
 
-## Open questions (D6 and D7)
+## Open questions
 
-- `Get-OZOIndexSubString`: `-Index` is 1-based and 0 means 1; past the end
-  returns nothing; `-Index` equal to the length returns the last character
-  whatever `-Length` is; negative `-Index` or `-Length` throws. Intended?
-- `Convert-OZOJsonFileToString` on 5.1 reads BOM-less UTF-8 as ANSI.
-  Fixing it changes how ANSI files read on 5.1. Change, or document only?
-- `Get-OZODelimiterSubString` with both delimiters, when only End is found,
-  returns the text before the **last** End; with `-End` alone, the first.
-  Make them consistent?
-- Smaller: `[ValidateRange]` on `-Length`/`-Index`; `SupportsShouldProcess`
-  on `Convert-OZOJsonStringToFile`; surrogate pairs in
-  `Get-OZOReverseString`; an empty file in `Convert-OZOJsonFileToString`.
+None. D6, D7 and Contesta's End-before-Start question are settled by D8-D10.

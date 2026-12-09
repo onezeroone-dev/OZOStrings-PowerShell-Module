@@ -37,7 +37,10 @@ Describe "Get-OZOStartSubString" {
         $Results[0] | Should -BeExactly "ab"
         $Results[1] | Should -BeExactly "uv"
     }
-    It "throws for a negative Length (characterisation of 1.2.1; open question)" {
+    It "throws for a negative Length" {
         { Get-OZOStartSubString -String "abc" -Length -1 } | Should -Throw
+    }
+    It "rejects a negative Length at parameter binding (D8; failed on 1.3.0)" {
+        { Get-OZOStartSubString -String "abc" -Length -1 } | Should -Throw -ErrorId "ParameterArgumentValidationError,Get-OZOStartSubString"
     }
 }

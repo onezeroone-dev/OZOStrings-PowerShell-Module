@@ -2,6 +2,28 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-08 (1.4.0 handoff)
+
+- Agents: consultant, Pshelly, Commela, Contesta
+- The human answered D6 (D8), then D9 and D10, each on the consultant's recommendation after examples run on 1.3.0 in both editions. Pshelly implemented them (failing tests first), Commela reviewed the docs, Contesta audited (A7 and A25 survived; Pshelly added tests; recheck killed both) and gave the final run: Green and sound, 204 passed, 1 skipped in each edition.
+- General pitfalls added to `~/Git/Orchestrator/claude/knowledge/powershell-pitfalls.md`: StringInfo text elements differ between 5.1 and 7; clearing PSModulePath for 5.1 from the agent's PowerShell tool fails (use Bash `env -u PSModulePath`).
+- Next: merge-release v1.4.0, then the human publishes.
+
+## 2026-12-08 (1.4.0, D8)
+
+- Agents: Pshelly
+- Failing tests first (`b56888f`: 25 failures on 7, 24 on 5.1 against 1.3.0), then D8 items 1-7 in `b9fb18a`; characterisation tests updated, not deleted; the 5.1/7 skips are gone. Manifest 1.4.0, CHANGELOG row, help and Documentation pages updated (Commela to review).
+- Suite: 191 passed, 0 skipped, exit 0 in pwsh 7.6.10 and 5.1.26100. PSScriptAnalyzer 1.25.0: 0 findings. Not merged or released; Contesta not yet run.
+- D9 (Pshelly): failing tests `8c10180` (6 failures in each edition), then `Get-OZODelimiterSubString` pair case uses `RegexOptions.Singleline` and only-Start uses ordinal `IndexOf`/`Substring`; literal `null` JSON documented and pinned per edition; Reverse flag/ZWJ tests (7 whole, 5.1 split pinned). Suite 199 passed, 1 skipped (the other edition's Reverse pin), exit 0 in both; PSScriptAnalyzer 0.
+- After Contesta's audit (Pshelly, tests only): relative-path and `TestDrive:` tests for `Convert-OZOJsonFileToString` (kill A7), a `-WhatIf` message test in a same-edition child process (kills A25), Index Context renamed to "Index contract (D8)". Mutants checked on scratch copies: A7 and A25 killed in both editions. Suite 202 passed, 1 skipped, exit 0 in both; PSScriptAnalyzer 0.
+- D10 (Pshelly, tests only): characterisation test that every End before every Start (`"}a{"`, `"x}a{b"`) returns one empty list; passes by design. Mutant (text after the last Start when no pair) killed by both rows in 7 and 5.1 (scratch copy). Suite 204 passed, 1 skipped, exit 0 in both.
+- Commela (D10 docs): End-before-Start (empty list) documented in the `Get-OZODelimiterSubString` help description and as a row in its page's results table; no CHANGELOG entry (behaviour unchanged). Suite 204 passed, 1 skipped, exit 0 in both.
+- Commela (docs review): `.PARAMETER WhatIf`/`Confirm` added to `Convert-OZOJsonStringToFile` help; its page lists `-Confirm` and `-WhatIf` alphabetically with Parameter sets tables; Notes on every page ordered current notes first, then version history newest first; `Get-OZOReverseString` 5.1 caveat moved to `.NOTES` so help and page descriptions match; stale "one test is skipped in 5.1" removed from README; credits now cover 1.3.0 and 1.4.0. Help and Markdown only; suite 191 passed, 0 skipped, exit 0 in both editions.
+## 2026-12-08 (release)
+
+- Agents: consultant
+- merge-release: PR #4 squash-merged as `25ff661`; release v1.3.0 at https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.3.0. `development` rebuilt from `main`. Docs rename confirmed on GitHub (only `Get-OZODelimiterSubString.md`). The human then published 1.3.0 to the Gallery with OZO-Publish-PowerShell 2.0.0; the consultant verified it (`-VerifyOnly`: Verified; Verified-Upgrade check: 0 failures).
+
 ## 2026-12-08 (night, docs only)
 
 - Agents: consultant

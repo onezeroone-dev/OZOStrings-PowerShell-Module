@@ -16,7 +16,7 @@ Get-OZOReverseString
 
 ## Description
 
-The `Get-OZOReverseString` function returns the characters of a string in reverse order.
+The `Get-OZOReverseString` function returns the characters of a string in reverse order. It reverses text elements rather than single UTF-16 code units, so a character made of a surrogate pair (such as an emoji) or a base character with combining marks (such as `e` with a combining acute accent) stays intact.
 
 ## Examples
 
@@ -90,6 +90,8 @@ This function returns one string for each input string.
 
 ## Notes
 
+- Windows PowerShell 5.1 uses the .NET Framework's older text-element rules, so emoji sequences joined with a zero-width joiner, flags and skin-tone modifiers can still be split there. PowerShell 7 keeps them together.
+- Before version 1.4.0, the function reversed UTF-16 code units, which split emoji and separated combining accents from their letters.
 - Before version 1.3.0, the function processed only the last string piped to it.
 
 ## Related Links

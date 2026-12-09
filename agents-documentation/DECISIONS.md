@@ -107,3 +107,62 @@ supersedes the old one, and note that in the old entry.
   length, the last character is returned whatever `-Length` is
   (`-Index 3 -Length 0` on `abc` gives `c`); negative `-Length` throws in
   the three substring functions. Both pinned by characterisation tests.
+
+## D8: The human's answers to D6, for 1.4.0 (2026-12-08)
+
+The human took the consultant's recommendation on every D6 and D7 item
+("go with your recommendations"), after reviewing examples run on 1.3.0 in
+both editions.
+
+- **`Get-OZOIndexSubString`:** `-Length` is always honoured; the special
+  case that returns the last character when `-Index` equals the string
+  length goes (`-Index 5 -Length 0` on `Hello` returns an empty string, and
+  `-Index 5 -Length 3` returns `o`). Kept: 1-based, 0 means 1, past the end
+  returns nothing.
+- **Negative `-Index` or `-Length`:** `[ValidateRange]` on `-Length` in the
+  three substring functions and on `-Index`, so they fail at parameter
+  binding with a clear message instead of a .NET exception (both already
+  failed).
+- **`Convert-OZOJsonFileToString` encoding:** always read as UTF-8 (BOM
+  honoured if present), in both editions, as JSON's standard (RFC 8259)
+  requires. ANSI files with non-ASCII characters then read wrongly on 5.1,
+  as they already do on 7. Note in the CHANGELOG.
+- **Empty JSON file:** returns nothing in both editions (7 returned the
+  text `null`).
+- **`Get-OZODelimiterSubString`, only End found with both delimiters
+  given:** the text before the **first** End, as with `-End` alone (was the
+  last End).
+- **`Convert-OZOJsonStringToFile`:** `SupportsShouldProcess` (`-WhatIf`,
+  `-Confirm`).
+- **`Get-OZOReverseString`:** reverse by text element (grapheme), so
+  surrogate pairs and combining marks stay intact.
+- **Why:** each either fixes output that was wrong or makes the two
+  editions agree; the human, 2026-12-08. Minor version (1.4.0): the changes
+  touch edge cases only, and the human chose them knowingly.
+
+## D9: Line breaks in Get-OZODelimiterSubString; literal null JSON (2026-12-08)
+
+Two follow-ups Pshelly found while implementing D8; the human took the
+consultant's recommendation on both.
+
+- **Every `Get-OZODelimiterSubString` case crosses line breaks**, as
+  `-Start` alone, `-End` alone and the only-End case already do after D8.
+  With both delimiters given, the only-Start and pair cases stopped at the
+  first line break (regex `.` without Singleline), so `"[a`nb]"` found no
+  pair. Goes into 1.4.0 with a test.
+- **A JSON file holding just `null`** returns the text `null` in
+  PowerShell 7 and nothing in 5.1. Left as it is (valid JSON, rare) and
+  documented.
+- **Why:** completes D8's consistency fix; for `null`, either change would
+  be a guess. The human, 2026-12-08.
+
+## D10: Keep End-before-Start returning nothing (2026-12-08)
+
+- **Decision:** `Get-OZODelimiterSubString` with both delimiters, when
+  both are found but every End comes before every Start (`"}a{"`,
+  `"x}a{b"`), keeps returning an empty list: an End before the Start isn't
+  a pair. Pin it with a characterisation test and document it in the help
+  and the Documentation page.
+- **Why:** found by Contesta in the 1.4.0 audit; unchanged since at least
+  1.3.0, and defensible as "no pair found". The human, on the consultant's
+  recommendation, 2026-12-08.
