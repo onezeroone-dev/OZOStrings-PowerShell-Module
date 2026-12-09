@@ -56,6 +56,15 @@ Labels: **Verified** (observed or tested, with evidence) · **Inferred**
 - The module does no logging and has no OZOLogger dependency; Commela
   removed the README's misleading "Logging" section on 2026-12-08.
   **Verified** by reading.
+- **Help convention (HelpMessage):** a parameter's `HelpMessage` may be
+  shorter than its `.PARAMETER` text. It keeps the sentences that help
+  someone answering the mandatory-parameter prompt and drops the rest
+  (delimiter behaviour on `-Start`/`-End`, "A negative X is rejected when
+  the parameters are bound" on `-Index`/`-Length`); `-Encoding` keeps the
+  value names but not their descriptions. Otherwise its wording is taken
+  from `.PARAMETER`, never rewritten.
+  This module's deliberate exception to the house rule that the two match
+  (Commela, 2026-12-08).
 
 ## Pitfalls and fixes
 

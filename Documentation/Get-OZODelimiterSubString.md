@@ -200,7 +200,7 @@ This function returns one list of substrings for each input string.
 ## Notes
 
 - Thanks to [a Stack Overflow question about returning a List[String]](https://stackoverflow.com/questions/67626879/system-collections-generic-liststring-as-return-value) for explaining how to write a function that consistently returns a list.
-- Before version 1.4.0, with both delimiters given and only `End` found, the function returned the text before the last `End`; it now returns the text before the first `End`, as `End` alone does. Also before 1.4.0, with both delimiters given, a pair whose text held a line break wasn't found, and when only `Start` was found the text stopped at the first line break.
+- Before version 1.4.0, with both delimiters given, the function didn't find a pair whose text held a line break; when only `Start` was found, it stopped at the first line break; and when only `End` was found, it returned the text before the last `End` instead of the first. Each case now returns what the table in the description shows.
 - Before version 1.3.0, `Start` and `End` accepted only one character, identical delimiters made the function run forever, and some characters were treated as regular-expression or wildcard characters. A single character still works as a delimiter.
 
 ## Related Links
