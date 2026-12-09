@@ -1,0 +1,146 @@
+# Knowledge
+
+Labels: **Verified** (observed or tested, with evidence) · **Inferred**
+(reasoned, not tested) · **Hypothesis** (to be tested)
+
+## Environment and commands
+
+- **Tests** (Pester 5.5 or later; Pester 6.2.0 used), from the repository
+  root, in both editions:
+  - `pwsh -NoProfile -File .\Tests\Invoke-UnitTests.ps1`
+  - `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Tests\Invoke-UnitTests.ps1`
+
+  Exit 0 only when the whole run passed; refuses an elevated session; warns
+  about each skipped test. Files are written only in TestDrive.
+  **Verified** 2026-12-08 after Contesta's audit fixes: pwsh 7.6.10 and 5.1
+  each 163 passed, 1 skipped (after Contesta's second audit) (an edition-specific characterisation of the
+  BOM-less UTF-8 read, D6; each edition skips the other's); both exit 0.
+- **Calls that could hang** go through `Invoke-OZOTestWithTimeout` in
+  `Tests/Support/Import-OZOStringsUnderTest.ps1` (new runspace, 5 s timeout,
+  then `Stop()` and a garbage collection; `Error` also carries
+  non-terminating errors and `HadErrors` is returned). Every call that can
+  reach the identical-delimiter loop must be guarded: an unguarded one
+  (`aXbxcXd`, `X`/`x`) hung the whole pwsh 7 run on 1.2.1. With 10 s
+  timeouts, Windows
+  PowerShell 5.1 exited (code 2, no summary) after two runaway calls on
+  1.2.1, presumably from the runaway list's memory (**Inferred**).
+- **Test IDs:** titles carry the bug IDs B1 to B12 from DECISIONS.md D3 to
+  D5; the tests in each "Fixed in 1.3.0" context failed on 1.2.1. First
+  characterisation run (commit "Add Pester suite..."): 53 failures on 7, 55
+  on 5.1. Current suite on 1.2.1 (2026-12-08): exit 74 on 7; exit 103 on 5.1
+  (an earlier 5.1 run gave 74; the runaway calls make 5.1 vary), including
+  module and licence checks.
+- **Mutation check** (2026-12-08, both editions, Pester in a child process
+  per mutant, `.psm1` restored from its bytes by absolute path): 12 mutants
+  (ValidateRange removed x2, `-ceq` to `-eq`, no `-NoEnumerate`, no
+  `BaseObject` unwrap, default encoding to UTF-8 BOM, appending instead of
+  overwriting x2, Start-only on the last Start, nothing written for an empty
+  list, a stray `Write-Error`, Index equal to Length honouring Length 0) all
+  killed; `-NoEnumerate` only matters on 7 and the unwrap only on 5.1.
+- **Static checks:** `Invoke-ScriptAnalyzer -Path . -Recurse -Settings
+  .\PSScriptAnalyzerSettings.psd1`. **Verified** 2026-12-08
+  (PSScriptAnalyzer 1.25.0): 0 findings, also at Information severity.
+- **Shared pitfalls:** read
+  `~/Git/Orchestrator/claude/knowledge/powershell-pitfalls.md` before
+  PowerShell or Pester work.
+
+## Architecture and key facts
+
+- One script module, manifest version 1.3.0 (UTF-8 with BOM),
+  `PowerShellVersion = '5.1'`, `CompatiblePSEditions` Desktop and Core, no
+  dependencies, explicit `FunctionsToExport` (7 functions),
+  `VariablesToExport = @()`. One private helper, `ConvertFrom-OZOJsonText`.
+  Strict mode on. **Verified** 2026-12-08.
+- All functions are advanced, with `Process` blocks for pipeline input
+  (D5). **Verified** by tests.
+- The module does no logging and has no OZOLogger dependency; Commela
+  removed the README's misleading "Logging" section on 2026-12-08.
+  **Verified** by reading.
+
+## Pitfalls and fixes
+
+Observed on 2026-12-04 in both pwsh 7 and Windows PowerShell 5.1.26100,
+using the repo copy. **All fixed in 1.3.0 on 2026-12-08** (D3 to D5),
+except where noted, each with a regression test; the entries below
+describe 1.2.1.
+
+- **New 2026-12-08, fixed:** with both delimiters and only End found,
+  1.2.1 returned the text plus a trailing space (B7); with no delimiters it
+  threw a regex error (B8); JSON top-level arrays of one element lost their
+  brackets and `[]` became nothing (B9); paths with `[` or `]` failed
+  (B12). Every `.LINK` URL pointed at OZO-PowerShell-Module and, because a
+  `# Parameters` comment followed each `#>` directly, Get-Help appended
+  "Parameters" to the URL; fixed with a blank line. **Verified**.
+- **Still open (D6):** 5.1 reads a BOM-less UTF-8 JSON file as ANSI;
+  `Get-OZOIndexSubString` contract; greedy versus first End.
+- **Watch for:** don't change a parameter variable inside a `Process`
+  block; the change carries to the next pipeline item (`$Index` in
+  `Get-OZOIndexSubString` did, caught by its pipeline test).
+
+- **Infinite loop:** `Get-OZODelimiterSubString -String 'a:b:c' -Start ':'
+  -End ':'` never returns (killed after 10 s). The `For` loop for identical
+  delimiters has no increment, and it keeps adding to a list, so memory
+  grows too. The function's own third help example uses identical
+  delimiters. **Verified**.
+- **End-only splits on whitespace:** `-String 'alpha beta;gamma' -End ';'`
+  returns `alpha`, not `alpha beta`. The code calls
+  `$String.Split($EndFern)`; `$EndFern` is undefined, and `Split($null)`
+  splits on whitespace. **Verified**.
+- **Delimiters aren't regex-escaped:** `-Start 'd' -End 'x'` builds the
+  pattern `(?<=\d).+?(?=\x)` and throws "Insufficient hexadecimal digits";
+  letters such as `d`, `w` or `s` silently become character classes.
+  **Verified**.
+- **Multi-character delimiters are rejected:** the parameters are `[Char]`,
+  so the documented example `-End ".dev"` fails with "String must be exactly
+  one character long." **Verified**.
+- **`Get-OZOEndSubString` throws when `-Length` exceeds the string:** it
+  tests an undefined `$First` instead of `$Length`, then calls `Substring`
+  with a negative index. The help says it returns the original string.
+  **Verified**.
+- **Pipeline input processes only the last item:** `'abc','def' |
+  Get-OZOReverseString` returns only `fed`. No function has a `Process`
+  block. **Verified** for `Get-OZOReverseString`; the same pattern is in the
+  other pipeline functions (**Inferred**).
+- **JSON is silently truncated at depth 2:** a file containing
+  `{"a":{"b":{"c":{"d":1}}}}` comes back from `Convert-OZOJsonFileToString`
+  as `{"a":{"b":{"c":"@{d=1}"}}}`. pwsh 7 warns; Windows PowerShell 5.1
+  doesn't. `Convert-OZOJsonStringToFile` uses the same default.
+  **Verified**.
+- **`Get-OZOIndexSubString` returns nothing when `-Index` is past the end**
+  of the string (no branch handles it). **Inferred** by reading.
+- **`Convert-OZOJsonStringToFile -Path 'out.json'`** (no folder part) fails
+  validation, because `Split-Path -Parent` returns an empty string.
+  **Inferred** (the same pattern was verified in OZOFiles). Its file
+  encoding differs by edition (`Set-Content` defaults). **Inferred**.
+
+## Hypotheses to test
+
+- None open. (The one-element top-level array hypothesis was confirmed in
+  both editions on 2026-12-08 and fixed as B9.)
+
+## Mutants (2026-12-08; harnesses in the scratchpad, not kept)
+
+Contesta's official rerun at 075face (full suite per mutant, both editions,
+child-process Pester on a scratch copy): **M1/M2** ValidateRange removed
+from -Depth (each JSON function); **M3** `-ceq` to `-eq` (identical
+delimiters); **M4** no `-NoEnumerate` (killed on 7 only, expected); **M5**
+no BaseObject unwrap (5.1 only, expected); **M6** default encoding UTF-8
+with BOM; **M7/M8** append instead of overwrite; **M9** Start-only uses the
+last Start; **M10** nothing written for an empty list; **M11** stray
+Write-Error; **M12** Index equal to Length honours Length 0; **N1** unwrap
+removed in FileToString (5.1 only); **N2** `-Compress` dropped; **N3**
+`-Path` instead of `-LiteralPath`; **N4** bare file name rejected; **N5/N6**
+catch swallows the error; **N7/N8** default Depth 2; **N9** Unicode without
+BOM; **N10** UTF8NoBOM writes a BOM; **N11** `-Encoding` path not resolved;
+**N12** final line break dropped; **N13** greedy pair match; **N14**
+identical loop includes the last part; **N16** Start not escaped; **N17**
+End-only uses the last End; **N18** Start-only not found returns ""; **N20**
+neither found returns ""; **N21** Index 0 differs from 1; **N22** Index off
+by one; **N23** rest-of-string returns the whole string; **N24** Reverse
+doesn't reverse; **N25** Process block becomes End; **N26** strict mode
+removed; **N27** Reverse not exported; **N28** helper enumerates; **N30**
+EndSubString altered; **N31** StartSubString one short: all **killed**.
+Survivors: **N15** identical branch at `-ge 2` and **N29** EndSubString
+`-le` to `-lt` (both equivalent); **N19** (first End instead of last) and
+**N32** (ValidateSet removed from `-Encoding`) survived, and Pshelly then
+added tests that kill both (4b4f149, verified in both editions).
