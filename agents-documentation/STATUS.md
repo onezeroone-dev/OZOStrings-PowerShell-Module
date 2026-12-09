@@ -37,9 +37,9 @@ None.
 
 ## Next steps
 
-1. After the human answers the D6 questions below, implement any agreed
-   change in a 1.4.0 (each with a test; the characterisation tests that
-   pin today's behaviour show exactly what changes).
+1. **1.4.0:** implement the human's answers to D6 ([DECISIONS.md](DECISIONS.md) D8):
+   Pshelly, each change with a test (the characterisation tests that pin
+   1.3.0's behaviour are updated, not deleted); then Contesta.
 
 ## Done but unverified
 
