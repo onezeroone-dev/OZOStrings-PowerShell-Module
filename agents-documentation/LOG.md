@@ -7,6 +7,7 @@ Newest first. Use 3–6 lines per session.
 - Agents: Pshelly
 - Failing tests first (`b56888f`: 25 failures on 7, 24 on 5.1 against 1.3.0), then D8 items 1-7 in `b9fb18a`; characterisation tests updated, not deleted; the 5.1/7 skips are gone. Manifest 1.4.0, CHANGELOG row, help and Documentation pages updated (Commela to review).
 - Suite: 191 passed, 0 skipped, exit 0 in pwsh 7.6.10 and 5.1.26100. PSScriptAnalyzer 1.25.0: 0 findings. Not merged or released; Contesta not yet run.
+- D9 (Pshelly): failing tests `8c10180` (6 failures in each edition), then `Get-OZODelimiterSubString` pair case uses `RegexOptions.Singleline` and only-Start uses ordinal `IndexOf`/`Substring`; literal `null` JSON documented and pinned per edition; Reverse flag/ZWJ tests (7 whole, 5.1 split pinned). Suite 199 passed, 1 skipped (the other edition's Reverse pin), exit 0 in both; PSScriptAnalyzer 0.
 - Commela (docs review): `.PARAMETER WhatIf`/`Confirm` added to `Convert-OZOJsonStringToFile` help; its page lists `-Confirm` and `-WhatIf` alphabetically with Parameter sets tables; Notes on every page ordered current notes first, then version history newest first; `Get-OZOReverseString` 5.1 caveat moved to `.NOTES` so help and page descriptions match; stale "one test is skipped in 5.1" removed from README; credits now cover 1.3.0 and 1.4.0. Help and Markdown only; suite 191 passed, 0 skipped, exit 0 in both editions.
 
 ## 2026-12-08 (release)

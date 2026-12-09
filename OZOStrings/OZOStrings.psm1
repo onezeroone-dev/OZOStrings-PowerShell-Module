@@ -31,7 +31,7 @@ Function Convert-OZOJsonFileToString {
         .LINK
         https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/blob/main/Documentation/Convert-OZOJsonFileToString.md
         .NOTES
-        A file saved in an ANSI code page (such as Windows-1252) that contains characters outside ASCII isn't valid UTF-8, so those characters are read as the Unicode replacement character. Save such files as UTF-8.
+        A file saved in an ANSI code page (such as Windows-1252) that contains characters outside ASCII isn't valid UTF-8, so those characters are read as the Unicode replacement character. Save such files as UTF-8. A file holding just the JSON value null returns the text null in PowerShell 7 and no output in Windows PowerShell 5.1.
     #>
 
     # Parameters
@@ -193,7 +193,7 @@ Function Get-OZODelimiterSubString {
         .SYNOPSIS
         Gets the substrings found between start and end delimiters.
         .DESCRIPTION
-        The Get-OZODelimiterSubString function returns a list of the substrings found between the Start and End delimiters. The delimiters can be single characters or longer strings, and can be identical or different. They're matched literally and case-sensitively, so characters such as [, ], * and ? and letters such as d or x have no special meaning. If only one of the delimiters is found in the input string, the list contains one substring, as described for the Start and End parameters. If neither delimiter is found, or neither is given, the list contains the original string. If the delimiters are identical and appear only once, the list is empty. The function returns one list for each input string, so use an index such as [0] to get a substring.
+        The Get-OZODelimiterSubString function returns a list of the substrings found between the Start and End delimiters. The delimiters can be single characters or longer strings, and can be identical or different. They're matched literally and case-sensitively, so characters such as [, ], * and ? and letters such as d or x have no special meaning. Substrings can span line breaks. If only one of the delimiters is found in the input string, the list contains one substring, as described for the Start and End parameters. If neither delimiter is found, or neither is given, the list contains the original string. If the delimiters are identical and appear only once, the list is empty. The function returns one list for each input string, so use an index such as [0] to get a substring.
         .PARAMETER String
         Specifies the string to process. You can pipe strings to this function.
         .PARAMETER Start
@@ -281,15 +281,15 @@ Function Get-OZODelimiterSubString {
                 }
             # ElseIf determine if String contains Start and End
             } ElseIf ($String.Contains($Start) -eq $true -And $String.Contains($End) -eq $true) {
-                # String contains Start and End; iterate over the matches between them
-                ForEach ($Match in [Regex]::Matches($String,("(?<=" + $StartPattern + ").+?(?=" + $EndPattern + ")"))) {
+                # String contains Start and End; iterate over the matches between them, with Singleline so a match can cross line breaks
+                ForEach ($Match in [Regex]::Matches($String,("(?<=" + $StartPattern + ").+?(?=" + $EndPattern + ")"),[System.Text.RegularExpressions.RegexOptions]::Singleline)) {
                     # Add the match to the list
                     $Results.Add($Match.Value)
                 }
             # ElseIf determine if String contains only Start
             } ElseIf ($String.Contains($Start) -eq $true) {
-                # String contains only Start; add the string following the first Start to the list
-                $Results.Add([Regex]::Match($String,("(?<=" + $StartPattern + ").*")).Value)
+                # String contains only Start; add the substring following the first Start to the list, as when Start is used alone
+                $Results.Add($String.Substring($String.IndexOf($Start,[System.StringComparison]::Ordinal) + $Start.Length))
             # ElseIf determine if String contains only End
             } ElseIf ($String.Contains($End) -eq $true) {
                 # String contains only End; add the substring leading up to the first End to the list, as when End is used alone

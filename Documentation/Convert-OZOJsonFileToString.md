@@ -119,6 +119,7 @@ This function returns the compressed JSON string, or no output for an empty file
 ## Notes
 
 - A file saved in an ANSI code page (such as Windows-1252) that contains characters outside ASCII isn't valid UTF-8, so those characters are read as the Unicode replacement character (U+FFFD). Save such files as UTF-8.
+- A file holding just the JSON value `null` returns the text `null` in PowerShell 7 and no output in Windows PowerShell 5.1.
 - Before version 1.4.0, Windows PowerShell 5.1 read a UTF-8 file without a byte order mark as ANSI, garbling characters outside ASCII, and PowerShell 7 returned the text `null` for an empty file.
 - Before version 1.3.0, the function kept only two levels of nested objects and converted deeper ones to their string form; Windows PowerShell 5.1 did this without a warning. Use `Depth` to choose the limit.
 

@@ -20,7 +20,7 @@ Get-OZODelimiterSubString
 
 The `Get-OZODelimiterSubString` function returns a list of the substrings found between the `Start` and `End` delimiters. The delimiters can be single characters or longer strings, and can be identical or different.
 
-Delimiters are matched literally and case-sensitively. Characters such as `[`, `]`, `*` and `?`, and letters such as `d` or `x`, have no special meaning, and `-Start "key="` doesn't match `Key=`.
+Delimiters are matched literally and case-sensitively. Characters such as `[`, `]`, `*` and `?`, and letters such as `d` or `x`, have no special meaning, and `-Start "key="` doesn't match `Key=`. Substrings can span line breaks.
 
 The function returns one `List[String]` object for each input string, so use an index such as `[0]` to get a substring. What the list holds depends on which delimiters you give and which are found:
 
@@ -200,7 +200,7 @@ This function returns one list of substrings for each input string.
 ## Notes
 
 - Thanks to [a Stack Overflow question about returning a List[String]](https://stackoverflow.com/questions/67626879/system-collections-generic-liststring-as-return-value) for explaining how to write a function that consistently returns a list.
-- Before version 1.4.0, with both delimiters given and only `End` found, the function returned the text before the last `End`; it now returns the text before the first `End`, as `End` alone does.
+- Before version 1.4.0, with both delimiters given and only `End` found, the function returned the text before the last `End`; it now returns the text before the first `End`, as `End` alone does. Also before 1.4.0, with both delimiters given, a pair whose text held a line break wasn't found, and when only `Start` was found the text stopped at the first line break.
 - Before version 1.3.0, `Start` and `End` accepted only one character, identical delimiters made the function run forever, and some characters were treated as regular-expression or wildcard characters. A single character still works as a delimiter.
 
 ## Related Links
