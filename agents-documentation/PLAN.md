@@ -21,8 +21,11 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` pending · `[-]` dropped
   help, Documentation pages, README; Lawra's licence check passed.
 - [x] **M4: Automated test suite** (2026-12-08): Pester suite, 163 passed
   and 1 edition-specific skip in each edition; Contesta Green and sound.
-- [ ] **M5: Release 1.3.0**: waits for the human's go-ahead for
-  merge-release; the human signs and publishes.
+- [x] **M5: Release 1.3.0** (2026-12-08): merged and released on GitHub;
+  on the PowerShell Gallery, fully signed, verified by the consultant.
+- [~] **M6: 1.4.0, the human's behaviour decisions (D8-D10)**: implemented
+  with tests, docs reviewed, Contesta Green and sound (204/1 skipped, 27
+  mutants killed); merge-release next.
 
 ## Plan variants
 

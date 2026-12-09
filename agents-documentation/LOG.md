@@ -2,6 +2,13 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-08 (1.4.0 handoff)
+
+- Agents: consultant, Pshelly, Commela, Contesta
+- The human answered D6 (D8), then D9 and D10, each on the consultant's recommendation after examples run on 1.3.0 in both editions. Pshelly implemented them (failing tests first), Commela reviewed the docs, Contesta audited (A7 and A25 survived; Pshelly added tests; recheck killed both) and gave the final run: Green and sound, 204 passed, 1 skipped in each edition.
+- General pitfalls added to `~/Git/Orchestrator/claude/knowledge/powershell-pitfalls.md`: StringInfo text elements differ between 5.1 and 7; clearing PSModulePath for 5.1 from the agent's PowerShell tool fails (use Bash `env -u PSModulePath`).
+- Next: merge-release v1.4.0, then the human publishes.
+
 ## 2026-12-08 (1.4.0, D8)
 
 - Agents: Pshelly
