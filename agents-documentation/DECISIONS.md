@@ -155,3 +155,14 @@ consultant's recommendation on both.
   documented.
 - **Why:** completes D8's consistency fix; for `null`, either change would
   be a guess. The human, 2026-12-08.
+
+## D10: Keep End-before-Start returning nothing (2026-12-08)
+
+- **Decision:** `Get-OZODelimiterSubString` with both delimiters, when
+  both are found but every End comes before every Start (`"}a{"`,
+  `"x}a{b"`), keeps returning an empty list: an End before the Start isn't
+  a pair. Pin it with a characterisation test and document it in the help
+  and the Documentation page.
+- **Why:** found by Contesta in the 1.4.0 audit; unchanged since at least
+  1.3.0, and defensible as "no pair found". The human, on the consultant's
+  recommendation, 2026-12-08.

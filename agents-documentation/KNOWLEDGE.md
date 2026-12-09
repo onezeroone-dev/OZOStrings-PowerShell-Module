@@ -191,10 +191,11 @@ passed, 1 skipped in each edition.
   UTF-8); **A8** empty-file guard removed and **A9** guard as
   `IsNullOrEmpty` (killed on 7; 5.1 already returns nothing); **A17**
   literal `null` returns nothing on 7 too (killed on 7).
-- **Survived:** **A7** `ReadAllText($Path)` instead of
+- **Survived in Contesta's run, then killed (Pshelly, `a707035`, both
+  editions, checked on scratch copies):** **A7** `ReadAllText($Path)` instead of
   `GetUnresolvedProviderPathFromPSPath($Path)` in
   `Convert-OZOJsonFileToString`: no test reads a relative or PSDrive
   (`TestDrive:\`) path, so a regression that resolves against the
-  process's folder goes unseen (missing test, Pshelly). **A25** the
-  ShouldProcess target and action text changed: no test checks the
-  `-WhatIf` message (note; low value).
+  process's folder went unseen; now killed by the "Path resolution"
+  Context. **A25** the ShouldProcess target and action text changed; now
+  killed by the child-process `-WhatIf` message test.

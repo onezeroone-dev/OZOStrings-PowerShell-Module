@@ -46,8 +46,7 @@ None.
 
 ## Next steps
 
-1. **Pshelly (recommended before merge):** add the relative and
-   `TestDrive:\` path test for `Convert-OZOJsonFileToString` (kills A7).
+1. **Pshelly and Commela:** pin and document End-before-Start (D10).
 2. **Ask the human:** "OK to run merge-release for OZOStrings v1.4.0?"
 
 ## Done but unverified
@@ -58,8 +57,4 @@ None.
 ## Open questions
 
 - The D6 and D7 questions are settled by D8 and D9 ([DECISIONS.md](DECISIONS.md)).
-- New (Contesta, 2026-12-08, for the human via Pshelly):
-  `Get-OZODelimiterSubString` with both delimiters, when both are found but
-  every End comes before every Start (`"}a{"`, `"x}a{b"`), returns an empty
-  list. That's undocumented and untested, and differs from the only-Start
-  and only-End rules. Keep and document, or change?
+- End-before-Start in `Get-OZODelimiterSubString`: settled by D10 (keep).
