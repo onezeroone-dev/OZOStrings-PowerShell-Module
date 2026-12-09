@@ -12,8 +12,8 @@ Labels: **Verified** (observed or tested, with evidence) · **Inferred**
 
   Exit 0 only when the whole run passed; refuses an elevated session; warns
   about each skipped test. Files are written only in TestDrive.
-  **Verified** 2026-12-08 by Contesta's official 1.4.0 run at `968b9fe`:
-  pwsh 7.6.10 and Windows PowerShell 5.1.26100.9818 (Pester 6.2.0) each 199
+  **Verified** 2026-12-08 by Contesta's final 1.4.0 run at `6efa2e9`:
+  pwsh 7.6.10 and Windows PowerShell 5.1.26100.9818 (Pester 6.2.0) each 204
   passed, 1 skipped (the other edition's flag/zero-width-joiner test in
   `Get-OZOReverseString.Tests.ps1`), both exit 0. (1.3.0: 163 passed, 1
   skipped.) Start the 5.1 run with a clean `PSModulePath`; started from
@@ -198,4 +198,12 @@ passed, 1 skipped in each edition.
   (`TestDrive:\`) path, so a regression that resolves against the
   process's folder went unseen; now killed by the "Path resolution"
   Context. **A25** the ShouldProcess target and action text changed; now
-  killed by the child-process `-WhatIf` message test.
+  killed by the child-process `-WhatIf` message test. Contesta rechecked
+  both at `6efa2e9` (both editions): A7 kills both "Path resolution" tests,
+  A25 kills the message test; A11 now also kills the message test.
+- **Added at `6efa2e9` (D10), killed in both editions:** **D10a**
+  End-before-Start falls through to the only-Start branch (pair branch
+  taken only when the first Start precedes the last End): kills both rows
+  of the "Every End before every Start" Context (and the identical
+  delimiters found once row). Pshelly's own D10 mutant (text after the last
+  Start) was killed on his scratch copy; not rerun by Contesta.

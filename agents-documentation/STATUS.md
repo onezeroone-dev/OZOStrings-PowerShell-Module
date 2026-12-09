@@ -32,13 +32,13 @@ Pshelly, reviewed by PaulBlart). Docs only; the unit suite still passes in
 both editions (Commela's run), so Contesta's verdict above stands.
 
 **1.4.0 on `development` (2026-12-08):** Pshelly implemented D8 and D9,
-each with a test; Commela reviewed the help and docs. Contesta's official
-audit at `968b9fe`: **Green and sound**. 199 passed, 1 skipped (the other
+each with a test; Commela reviewed the help and docs; D10 (keep
+End-before-Start) pinned and documented. Contesta's final run for the
+merge, at `6efa2e9`: **Green and sound**. 204 passed, 1 skipped (the other
 edition's flag/zero-width-joiner test), exit 0, in pwsh 7.6.10 and Windows
 PowerShell 5.1.26100.9818 (Pester 6.2.0); PSScriptAnalyzer 0 findings.
-24 of 26 mutants killed (some in one edition only, as expected); see
-[KNOWLEDGE.md](KNOWLEDGE.md). One gap: no test reads a relative or PSDrive
-path in `Convert-OZOJsonFileToString` (mutant A7 survived).
+All 27 mutants (A1-A26, D10a) killed, some in one edition only as
+expected; see [KNOWLEDGE.md](KNOWLEDGE.md).
 
 ## Blocker
 
@@ -46,8 +46,7 @@ None.
 
 ## Next steps
 
-1. **Pshelly and Commela:** pin and document End-before-Start (D10).
-2. **Ask the human:** "OK to run merge-release for OZOStrings v1.4.0?"
+1. **Ask the human:** "OK to run merge-release for OZOStrings v1.4.0?"
 
 ## Done but unverified
 
