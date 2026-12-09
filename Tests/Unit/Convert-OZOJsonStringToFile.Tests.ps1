@@ -155,4 +155,42 @@ Describe "Convert-OZOJsonStringToFile" {
             Test-Path -LiteralPath $script:Path | Should -BeFalse
         }
     }
+
+    Context "-WhatIf and -Confirm (new in 1.4.0, D8; each failed on 1.3.0)" {
+        It "declares SupportsShouldProcess with a ConfirmImpact of Medium" {
+            $Command = Get-Command -Name Convert-OZOJsonStringToFile
+            $Command.Parameters.ContainsKey("WhatIf") | Should -BeTrue
+            $Command.Parameters.ContainsKey("Confirm") | Should -BeTrue
+            $Binding = $Command.ScriptBlock.Attributes | Where-Object { $_ -is [System.Management.Automation.CmdletBindingAttribute] }
+            $Binding.ConfirmImpact | Should -Be ([System.Management.Automation.ConfirmImpact]::Medium)
+        }
+        It "writes no new file with -WhatIf<Label>" -ForEach @(
+            @{ Label = ""; Encoding = $null }
+            @{ Label = " and -Encoding UTF8BOM"; Encoding = "UTF8BOM" }
+        ) {
+            $Arguments = @{ Path = $script:Path; JsonString = '{"a":1}'; WhatIf = $true }
+            If ($null -ne $Encoding) { $Arguments.Encoding = $Encoding }
+            $Output = @(Convert-OZOJsonStringToFile @Arguments)
+            $Output.Count | Should -Be 0
+            Test-Path -LiteralPath $script:Path | Should -BeFalse
+        }
+        It "leaves an existing file unchanged with -WhatIf<Label>" -ForEach @(
+            @{ Label = ""; Encoding = $null }
+            @{ Label = " and -Encoding Unicode"; Encoding = "Unicode" }
+        ) {
+            [System.IO.File]::WriteAllText($script:Path, '{"old":true}')
+            $Before = (Get-FileHash -LiteralPath $script:Path).Hash
+            $Arguments = @{ Path = $script:Path; JsonString = '{"new":true}'; WhatIf = $true }
+            If ($null -ne $Encoding) { $Arguments.Encoding = $Encoding }
+            Convert-OZOJsonStringToFile @Arguments
+            (Get-FileHash -LiteralPath $script:Path).Hash | Should -Be $Before
+        }
+        It "still checks the JSON under -WhatIf" {
+            { Convert-OZOJsonStringToFile -Path $script:Path -JsonString '{"a":' -WhatIf } | Should -Throw -ErrorId "System.ArgumentException,Microsoft.PowerShell.Commands.ConvertFromJsonCommand"
+        }
+        It "writes the file with -Confirm:`$false" {
+            Convert-OZOJsonStringToFile -Path $script:Path -JsonString '{"a":1}' -Confirm:$false
+            Get-OZOTestCompressedJson -Path $script:Path | Should -BeExactly '{"a":1}'
+        }
+    }
 }

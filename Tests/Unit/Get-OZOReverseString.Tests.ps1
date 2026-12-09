@@ -36,4 +36,30 @@ Describe "Get-OZOReverseString" {
         $Results[0] | Should -BeExactly "fedcba"
         $Results[1] | Should -BeExactly "zyxwvu"
     }
+
+    Context "Changed in 1.4.0 (D8; each failed on 1.3.0)" {
+        BeforeAll {
+            # Build the test text from code points, so this file stays ASCII (Windows PowerShell 5.1 reads a file without a byte order mark as ANSI)
+            $script:Grin = [Char]::ConvertFromUtf32(0x1F600)
+            $script:Rocket = [Char]::ConvertFromUtf32(0x1F680)
+            $script:EAcute = "e" + [Char]0x0301
+        }
+        It "keeps a surrogate pair (emoji) intact" {
+            $Result = Get-OZOReverseString -String ("a" + $script:Grin + "b")
+            $Result | Should -BeExactly ("b" + $script:Grin + "a")
+            # The result must not hold a lone surrogate
+            ForEach ($Index in 0..($Result.Length - 1)) {
+                If ([Char]::IsHighSurrogate($Result[$Index])) { [Char]::IsLowSurrogate($Result[$Index + 1]) | Should -BeTrue }
+            }
+        }
+        It "keeps two neighbouring emoji intact and reverses their order" {
+            Get-OZOReverseString -String ($script:Grin + $script:Rocket) | Should -BeExactly ($script:Rocket + $script:Grin)
+        }
+        It "keeps a combining mark with its base character" {
+            Get-OZOReverseString -String ("x" + $script:EAcute + "y") | Should -BeExactly ("y" + $script:EAcute + "x")
+        }
+        It "reverses a string that is only one emoji to itself" {
+            Get-OZOReverseString -String $script:Grin | Should -BeExactly $script:Grin
+        }
+    }
 }

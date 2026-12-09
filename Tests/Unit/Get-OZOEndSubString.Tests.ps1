@@ -40,7 +40,10 @@ Describe "Get-OZOEndSubString" {
         $Results[0] | Should -BeExactly "ef"
         $Results[1] | Should -BeExactly "yz"
     }
-    It "throws for a negative Length (characterisation of 1.2.1; open question)" {
+    It "throws for a negative Length" {
         { Get-OZOEndSubString -String "abc" -Length -1 } | Should -Throw
+    }
+    It "rejects a negative Length at parameter binding (D8; failed on 1.3.0)" {
+        { Get-OZOEndSubString -String "abc" -Length -1 } | Should -Throw -ErrorId "ParameterArgumentValidationError,Get-OZOEndSubString"
     }
 }

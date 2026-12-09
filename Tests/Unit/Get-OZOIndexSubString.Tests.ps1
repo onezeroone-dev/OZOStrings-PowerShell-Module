@@ -35,7 +35,7 @@ Describe "Get-OZOIndexSubString" {
             Get-OZOIndexSubString -String $script:Fox -Index 1 -Length 4 | Should -BeExactly "The "
             Get-OZOIndexSubString -String $script:Fox -Index 2 -Length 4 | Should -BeExactly "he q"
         }
-        It "returns the last character when Index equals the string length" {
+        It "returns the last character when Index equals the string length and Length runs past the end" {
             Get-OZOIndexSubString -String "abc" -Index 3 -Length 4 | Should -BeExactly "c"
         }
         It "returns the rest of the string when Length runs past the end" {
@@ -47,11 +47,36 @@ Describe "Get-OZOIndexSubString" {
         It "throws for a negative Index" {
             { Get-OZOIndexSubString -String "abc" -Index -1 -Length 1 } | Should -Throw
         }
-        It "returns the last character when Index equals the string length, whatever Length is (open question)" {
-            Get-OZOIndexSubString -String "abc" -Index 3 -Length 0 | Should -BeExactly "c"
-        }
         It "throws for a negative Length" {
             { Get-OZOIndexSubString -String "abc" -Index 2 -Length -1 } | Should -Throw
+        }
+    }
+
+    # Every test here failed on 1.3.0 except the guards for -Length 3 on "Hello" and the lower bounds, which pin behaviour 1.3.0 already had
+    Context "Changed in 1.4.0 (D8)" {
+        It "honours Length when Index equals the string length: '<String>' -Index <Index> -Length <Length> returns '<Expected>'" -ForEach @(
+            @{ String = "Hello"; Index = 5; Length = 0; Expected = "" }
+            @{ String = "Hello"; Index = 5; Length = 3; Expected = "o" }
+            @{ String = "abc"; Index = 3; Length = 0; Expected = "" }
+        ) {
+            # Exactly one string, so an empty result can't pass on no output
+            $Results = @(Get-OZOIndexSubString -String $String -Index $Index -Length $Length)
+            $Results.Count | Should -Be 1
+            $Results[0] | Should -BeExactly $Expected
+        }
+        It "returns an empty string for Length 0 inside the string" {
+            $Results = @(Get-OZOIndexSubString -String "Hello" -Index 2 -Length 0)
+            $Results.Count | Should -Be 1
+            $Results[0] | Should -BeExactly ""
+        }
+        It "rejects a negative <Name> at parameter binding" -ForEach @(
+            @{ Name = "Index"; Arguments = @{ String = "abc"; Index = -1; Length = 1 } }
+            @{ Name = "Length"; Arguments = @{ String = "abc"; Index = 2; Length = -1 } }
+        ) {
+            { Get-OZOIndexSubString @Arguments } | Should -Throw -ErrorId "ParameterArgumentValidationError,Get-OZOIndexSubString"
+        }
+        It "still accepts Index 0 and Length 0 (the lower bounds)" {
+            @(Get-OZOIndexSubString -String "abc" -Index 0 -Length 0) | Should -BeExactly @("")
         }
     }
 }
