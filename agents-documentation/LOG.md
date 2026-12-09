@@ -2,6 +2,11 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-08 (release 1.4.0)
+
+- Agents: consultant
+- merge-release: PR #5 squash-merged as `9877c71`; release v1.4.0 at https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.4.0. `development` rebuilt from `main`. Gallery publish waits for the human.
+
 ## 2026-12-08 (1.4.0 handoff)
 
 - Agents: consultant, Pshelly, Commela, Contesta

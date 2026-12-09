@@ -2,7 +2,11 @@
 
 Last handoff: 2026-12-08
 
-**1.4.0 is ready for merge-release on `development`.** It implements the
+**Released: v1.4.0** (2026-12-08, merge `9877c71`,
+https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.4.0).
+Not yet on the PowerShell Gallery: the human signs and publishes (next step 1).
+
+1.4.0 history: It implements the
 human's answers to the D6 behaviour questions (D8), two follow-ups (D9) and
 keeps End-before-Start (D10); see [DECISIONS.md](DECISIONS.md). Pshelly
 wrote each change with a test that failed on 1.3.0; Commela reviewed the
@@ -25,21 +29,16 @@ PowerShell tool; see `~/Git/Orchestrator/claude/knowledge/powershell-pitfalls.md
 
 ## Blocker
 
-None. The human asked (2026-12-08) for merge-release to follow this
-handoff once Contesta's results were good; they approve the drafts.
+None.
 
 ## Next steps
 
-1. **merge-release v1.4.0** (the `merge-release` skill): draft the squash
-   message and release notes from the CHANGELOG 1.4.0 row and D8-D10,
-   get the human's approval, merge, release, rebuild `development`. The
-   CHANGELOG is dated 2026-Dec-08; correct it if the release is later.
-2. **The human:** sign and publish 1.4.0 with OZO-Publish-PowerShell 2.0.0
+1. **The human:** sign and publish 1.4.0 with OZO-Publish-PowerShell 2.0.0
    (its config already says OZOStrings 1.4.0). Then verify as for 1.3.0:
    `powershell.exe -NoProfile -File .\ozo-publish-powershell.ps1 -Name
    OZOStrings -VerifyOnly` in that repo, plus the Verified-Upgrade steps
    1-3 (`Documentation/Verified-Upgrade.md`) on a fresh `Save-Module`.
-3. Optional, Lawra: a light look at the README credits, which now cover
+2. Optional, Lawra: a light look at the README credits, which now cover
    1.3.0 and 1.4.0 under one agent list (no licence changes in 1.4.0).
 
 ## Done but unverified

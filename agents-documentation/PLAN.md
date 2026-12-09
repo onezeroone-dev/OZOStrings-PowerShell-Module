@@ -23,9 +23,10 @@ Legend: `[x]` done · `[~]` in progress · `[ ]` pending · `[-]` dropped
   and 1 edition-specific skip in each edition; Contesta Green and sound.
 - [x] **M5: Release 1.3.0** (2026-12-08): merged and released on GitHub;
   on the PowerShell Gallery, fully signed, verified by the consultant.
-- [~] **M6: 1.4.0, the human's behaviour decisions (D8-D10)**: implemented
-  with tests, docs reviewed, Contesta Green and sound (204/1 skipped, 27
-  mutants killed); merge-release next.
+- [x] **M6: 1.4.0, the human's behaviour decisions (D8-D10)**
+  (2026-12-08): implemented with tests, docs reviewed, Contesta Green and
+  sound (204/1 skipped, 27 mutants killed); released v1.4.0 on GitHub.
+  Gallery publish by the human.
 
 ## Plan variants
 
