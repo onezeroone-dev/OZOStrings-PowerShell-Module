@@ -4,7 +4,11 @@ Last handoff: 2026-12-08
 
 **Released: v1.4.0** (2026-12-08, merge `9877c71`,
 https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.4.0).
-Not yet on the PowerShell Gallery: the human signs and publishes (next step 1).
+On the PowerShell Gallery, fully signed (the human published it with
+OZO-Publish-PowerShell 2.0.0). Verified 2026-12-08 by the consultant: the
+tool's `-VerifyOnly` (Verified) and the independent Verified-Upgrade check
+(`.psd1` and `.psm1` signed by Sectigo `19427FB7...529D`, timestamped; 0
+failures).
 
 1.4.0 history: it implements the
 human's answers to the D6 behaviour questions (D8), two follow-ups (D9) and
@@ -33,13 +37,12 @@ None.
 
 ## Next steps
 
-1. **The human:** sign and publish 1.4.0 with OZO-Publish-PowerShell 2.0.0
-   (its config already says OZOStrings 1.4.0). Then verify as for 1.3.0:
-   `powershell.exe -NoProfile -File .\ozo-publish-powershell.ps1 -Name
-   OZOStrings -VerifyOnly` in that repo, plus the Verified-Upgrade steps
-   1-3 (`Documentation/Verified-Upgrade.md`) on a fresh `Save-Module`.
-2. Optional, Lawra: a light look at the README credits, which now cover
-   1.3.0 and 1.4.0 under one agent list (no licence changes in 1.4.0).
+No development cycle is open. When the next one starts:
+
+1. **Lawra, at the start of the next development cycle:** a light review
+   of the README Acknowledgements, which now credit 1.3.0 and 1.4.0 under
+   one agent list. The human checked them on 2026-12-08 and found them
+   correct, and asked for Lawra's look to come with the next cycle.
 
 ## Done but unverified
 

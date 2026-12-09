@@ -5,7 +5,7 @@ Newest first. Use 3–6 lines per session.
 ## 2026-12-08 (release 1.4.0)
 
 - Agents: consultant
-- merge-release: PR #5 squash-merged as `9877c71`; release v1.4.0 at https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.4.0. `development` rebuilt from `main`. Gallery publish waits for the human.
+- merge-release: PR #5 squash-merged as `9877c71`; release v1.4.0 at https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.4.0. `development` rebuilt from `main`. The human published 1.4.0 to the Gallery with OZO-Publish-PowerShell 2.0.0; the consultant verified it (`-VerifyOnly`: Verified; Verified-Upgrade check: 0 failures). The human checked the README credits and asked for Lawra's review in the next cycle.
 
 ## 2026-12-08 (1.4.0 handoff)
 
