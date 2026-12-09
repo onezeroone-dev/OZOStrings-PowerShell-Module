@@ -59,6 +59,17 @@ Describe "Convert-OZOJsonFileToString" {
             $Results = @(Convert-OZOJsonFileToString -Path $Path)
             $Results.Count | Should -Be 0
         }
+        It "returns the text null in PowerShell 7 and nothing in Windows PowerShell 5.1 for a file holding just null (characterisation, D9)" {
+            # Kept and documented by the human's decision D9: valid JSON, rare, and either unification would be a guess
+            $Path = Write-OZOTestJsonFile -Json 'null'
+            $Results = @(Convert-OZOJsonFileToString -Path $Path)
+            If ($PSVersionTable.PSEdition -eq "Core") {
+                $Results.Count | Should -Be 1
+                $Results[0] | Should -BeExactly "null"
+            } Else {
+                $Results.Count | Should -Be 0
+            }
+        }
     }
     It "keeps a nested one-element array as an array" {
         $Path = Write-OZOTestJsonFile -Json '{"a":[{"b":[1]}]}'
