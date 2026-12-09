@@ -58,7 +58,7 @@ pwsh -NoProfile -File .\Tests\Invoke-UnitTests.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Tests\Invoke-UnitTests.ps1
 ```
 
-The script exits with 0 only when every test passes, and refuses to run in an elevated session. One test is skipped in Windows PowerShell 5.1, with a warning that gives the reason. To install Pester, run `Install-Module -Name Pester -Scope CurrentUser -Force -SkipPublisherCheck`; `-Force` is needed beside the Pester 3.4.0 that comes with Windows.
+The script exits with 0 only when every test passes, and refuses to run in an elevated session. If a test is skipped, the script writes a warning that gives the reason. To install Pester, run `Install-Module -Name Pester -Scope CurrentUser -Force -SkipPublisherCheck`; `-Force` is needed beside the Pester 3.4.0 that comes with Windows.
 
 To check the code with [PSScriptAnalyzer](https://learn.microsoft.com/powershell/utility-modules/psscriptanalyzer/overview), run:
 
@@ -90,4 +90,4 @@ Special thanks to my employer, [Sonic Healthcare USA](https://sonichealthcareusa
 
 The maintainer wrote versions 1.0.0 to 1.2.1.
 
-Version 1.3.0 of this module, including its code changes, tests and documentation, was developed with Claude (Anthropic) through Claude Code, working as a consultant alongside the agents Pshelly (PowerShell code and tests), Contesta (test audit), Lawra (licensing review) and Commela (comments and documentation). The consultant and the agents are Claude, run with different instructions. The maintainer directed and reviewed all of this work and remains responsible for it.
+Versions 1.3.0 and 1.4.0 of this module, including their code changes, tests and documentation, were developed with Claude (Anthropic) through Claude Code, working as a consultant alongside the agents Pshelly (PowerShell code and tests), Contesta (test audit), Lawra (licensing review) and Commela (comments and documentation). The consultant and the agents are Claude, run with different instructions. The maintainer directed and reviewed all of this work and remains responsible for it.

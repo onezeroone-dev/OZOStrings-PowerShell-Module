@@ -103,6 +103,7 @@ Specifies the path to the JSON file to convert. The path is used literally, so c
 ### CommonParameters
 
 This function supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_commonparameters).
+
 ## Inputs
 
 ### None
@@ -117,10 +118,9 @@ This function returns the compressed JSON string, or no output for an empty file
 
 ## Notes
 
-- Versions before 1.3.0 kept only two levels of nested objects and converted deeper ones to their string form; Windows PowerShell 5.1 did this without a warning. Use `Depth` to choose the limit.
-
 - A file saved in an ANSI code page (such as Windows-1252) that contains characters outside ASCII isn't valid UTF-8, so those characters are read as the Unicode replacement character (U+FFFD). Save such files as UTF-8.
 - Before version 1.4.0, Windows PowerShell 5.1 read a UTF-8 file without a byte order mark as ANSI, garbling characters outside ASCII, and PowerShell 7 returned the text `null` for an empty file.
+- Before version 1.3.0, the function kept only two levels of nested objects and converted deeper ones to their string form; Windows PowerShell 5.1 did this without a warning. Use `Depth` to choose the limit.
 
 ## Related Links
 

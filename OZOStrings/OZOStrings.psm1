@@ -47,7 +47,7 @@ Function Convert-OZOJsonFileToString {
         [String]$Json = [System.IO.File]::ReadAllText($PSCmdlet.GetUnresolvedProviderPathFromPSPath($Path),(New-Object -TypeName System.Text.UTF8Encoding -ArgumentList $false))
         # Determine if the file is empty or holds only white space
         If ([String]::IsNullOrWhiteSpace($Json) -eq $true) {
-            # File is empty; return no output, in both editions
+            # File is empty or holds only white space; return no output, in both editions
             return
         }
         # Convert the JSON to objects
@@ -71,7 +71,7 @@ Function Convert-OZOJsonStringToFile {
         .SYNOPSIS
         Converts a JSON string to a formatted JSON file.
         .DESCRIPTION
-        The Convert-OZOJsonStringToFile function converts a JSON string to formatted (indented) JSON and writes it to a file, replacing any file that already exists at that path. A top-level array stays an array, even when it has one element or none. Objects nested deeper than the Depth parameter allows are converted to their string form. The function supports the WhatIf and Confirm parameters; with WhatIf, it still checks the JSON string (and throws if it isn't valid) but writes no file.
+        The Convert-OZOJsonStringToFile function converts a JSON string to formatted (indented) JSON and writes it to a file, replacing any file that already exists at that path. A top-level array stays an array, even when it has one element or none. Objects nested deeper than the Depth parameter allows are converted to their string form. The function supports the WhatIf and Confirm parameters; with WhatIf, it still checks the JSON string (and throws an error if it isn't valid) but writes no file.
         .PARAMETER Path
         Specifies the path of the JSON file to write. The folder must already exist; a bare file name is written to the current location. The path is used literally, so characters such as [ and ] aren't treated as wildcards.
         .PARAMETER JsonString
@@ -80,6 +80,10 @@ Function Convert-OZOJsonStringToFile {
         Specifies how many levels of nested objects to keep, from 1 to 100. The default is 100.
         .PARAMETER Encoding
         Specifies the encoding of the file: UTF8BOM (UTF-8 with a byte order mark), UTF8NoBOM (UTF-8 without a byte order mark) or Unicode (UTF-16 little-endian with a byte order mark). When you omit it, the file is written with the default encoding of Set-Content, which is ANSI in Windows PowerShell 5.1 and UTF-8 without a byte order mark in PowerShell 7.
+        .PARAMETER WhatIf
+        Shows what would happen if the function runs. The JSON string is still checked, but no file is written.
+        .PARAMETER Confirm
+        Prompts you for confirmation before writing the file. The function's ConfirmImpact is Medium, so it doesn't prompt unless you use Confirm or set $ConfirmPreference to Medium or Low.
         .EXAMPLE
         Convert-OZOJsonStringToFile -Path "$env:TEMP\example.json" -JsonString '[{"Name":"Tom","EmployeeID":10},{"Name":"Jerry","EmployeeID":20}]'
         This command writes the two objects in the JSON string to the file example.json in the temporary folder, as formatted JSON.
@@ -410,7 +414,7 @@ Function Get-OZOReverseString {
         .SYNOPSIS
         Reverses a string.
         .DESCRIPTION
-        The Get-OZOReverseString function returns the characters of a string in reverse order. It reverses text elements rather than single UTF-16 code units, so a character made of a surrogate pair (such as an emoji) or a base character with combining marks (such as e with a combining acute accent) stays intact. Windows PowerShell 5.1 uses the .NET Framework's older text-element rules, so sequences joined with a zero-width joiner, flags and skin-tone modifiers can still be split there; PowerShell 7 keeps them together.
+        The Get-OZOReverseString function returns the characters of a string in reverse order. It reverses text elements rather than single UTF-16 code units, so a character made of a surrogate pair (such as an emoji) or a base character with combining marks (such as e with a combining acute accent) stays intact.
         .PARAMETER String
         Specifies the string to reverse. You can pipe strings to this function.
         .EXAMPLE
@@ -425,6 +429,8 @@ Function Get-OZOReverseString {
         System.String. This function returns one string for each input string.
         .LINK
         https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/blob/main/Documentation/Get-OZOReverseString.md
+        .NOTES
+        Windows PowerShell 5.1 uses the .NET Framework's older text-element rules, so emoji sequences joined with a zero-width joiner, flags and skin-tone modifiers can still be split there. PowerShell 7 keeps them together.
     #>
 
     # Parameters
@@ -442,10 +448,10 @@ Function Get-OZOReverseString {
         For ($Count = $Starts.Count - 1; $Count -ge 0; $Count--) {
             # Determine if this is the last text element
             If ($Count -eq ($Starts.Count - 1)) {
-                # Last text element; it runs to the end of String
+                # Text element is the last; it runs to the end of String
                 [Int32]$ElementEnd = $String.Length
             } Else {
-                # Not the last text element; it runs to the start of the next one
+                # Text element is not the last; it runs to the start of the next one
                 [Int32]$ElementEnd = $Starts[$Count + 1]
             }
             # Append the text element to the string builder

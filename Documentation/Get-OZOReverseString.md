@@ -90,9 +90,9 @@ This function returns one string for each input string.
 
 ## Notes
 
-- Before version 1.3.0, the function processed only the last string piped to it.
+- Windows PowerShell 5.1 uses the .NET Framework's older text-element rules, so emoji sequences joined with a zero-width joiner, flags and skin-tone modifiers can still be split there. PowerShell 7 keeps them together.
 - Before version 1.4.0, the function reversed UTF-16 code units, which split emoji and separated combining accents from their letters.
-- Windows PowerShell 5.1 uses the .NET Framework's older text-element rules, so sequences joined with a zero-width joiner, flags and skin-tone modifiers can still be split there. PowerShell 7 keeps them together.
+- Before version 1.3.0, the function processed only the last string piped to it.
 
 ## Related Links
 

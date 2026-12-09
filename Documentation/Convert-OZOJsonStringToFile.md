@@ -57,6 +57,32 @@ This command checks the JSON string and shows which file it would write, without
 
 ## Parameters
 
+### -Confirm
+
+Prompts you for confirmation before writing the file. The function's `ConfirmImpact` is Medium, so it doesn't prompt unless you use `Confirm` or set `$ConfirmPreference` to Medium or Low.
+
+#### Parameter properties
+
+| | |
+|---|---|
+| Type: | SwitchParameter |
+| Default value: | False |
+| Supports wildcards: | False |
+| DontShow: | False |
+| Aliases: | cf |
+
+#### Parameter sets
+
+(All)
+
+| | |
+|---|---|
+| Position: | Named |
+| Mandatory: | False |
+| Value from pipeline: | False |
+| Value from pipeline by property name: | False |
+| Value from remaining arguments: | False |
+
 ### -Depth
 
 Specifies how many levels of nested objects to keep, from 1 to 100. The default is 100.
@@ -163,20 +189,6 @@ Specifies the path of the JSON file to write. The folder must already exist; a b
 | Value from pipeline by property name: | False |
 | Value from remaining arguments: | False |
 
-### -Confirm
-
-Prompts you for confirmation before writing the file. The function's `ConfirmImpact` is Medium, so it doesn't prompt by default.
-
-#### Parameter properties
-
-| | |
-|---|---|
-| Type: | SwitchParameter |
-| Default value: | False |
-| Supports wildcards: | False |
-| DontShow: | False |
-| Aliases: | cf |
-
 ### -WhatIf
 
 Shows what would happen if the function runs. The JSON string is still checked, but no file is written.
@@ -191,9 +203,22 @@ Shows what would happen if the function runs. The JSON string is still checked, 
 | DontShow: | False |
 | Aliases: | wi |
 
+#### Parameter sets
+
+(All)
+
+| | |
+|---|---|
+| Position: | Named |
+| Mandatory: | False |
+| Value from pipeline: | False |
+| Value from pipeline by property name: | False |
+| Value from remaining arguments: | False |
+
 ### CommonParameters
 
 This function supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_commonparameters).
+
 ## Inputs
 
 ### None
@@ -209,8 +234,8 @@ This function returns no output.
 ## Notes
 
 - `Path` comes first by position and `JsonString` second, so `Convert-OZOJsonStringToFile "out.json" '{"a":1}'` works.
-- Versions before 1.3.0 kept only two levels of nested objects and converted deeper ones to their string form. Use `Depth` to choose the limit.
 - `WhatIf` and `Confirm` are new in version 1.4.0.
+- Before version 1.3.0, the function kept only two levels of nested objects and converted deeper ones to their string form. Use `Depth` to choose the limit.
 
 ## Related Links
 

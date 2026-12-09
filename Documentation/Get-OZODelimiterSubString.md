@@ -184,6 +184,7 @@ Specifies the string to process. You can pipe strings to this function.
 ### CommonParameters
 
 This function supports the common parameters: -Debug, -ErrorAction, -ErrorVariable, -InformationAction, -InformationVariable, -OutBuffer, -OutVariable, -PipelineVariable, -Verbose, -WarningAction, and -WarningVariable. For more information, see [about_CommonParameters](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_commonparameters).
+
 ## Inputs
 
 ### System.String
@@ -198,9 +199,9 @@ This function returns one list of substrings for each input string.
 
 ## Notes
 
-- Before version 1.3.0, `Start` and `End` accepted only one character, identical delimiters made the function run forever, and some characters were treated as regular-expression or wildcard characters. A single character still works as a delimiter.
 - Thanks to [a Stack Overflow question about returning a List[String]](https://stackoverflow.com/questions/67626879/system-collections-generic-liststring-as-return-value) for explaining how to write a function that consistently returns a list.
-- Before version 1.4.0, with both delimiters given and only `End` found, the function returned the text before the **last** `End`; it now returns the text before the **first** `End`, as `End` alone does.
+- Before version 1.4.0, with both delimiters given and only `End` found, the function returned the text before the last `End`; it now returns the text before the first `End`, as `End` alone does.
+- Before version 1.3.0, `Start` and `End` accepted only one character, identical delimiters made the function run forever, and some characters were treated as regular-expression or wildcard characters. A single character still works as a delimiter.
 
 ## Related Links
 

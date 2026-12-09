@@ -36,8 +36,8 @@ anyone new. Commela builds the credits in the repo's root README from this
 list, so keep it accurate and don't remove past contributors.
 
 - Claude (consultant): onboarding setup and coordination
-- Pshelly: PowerShell expert; onboarding plan, 1.3.0 code fixes and Pester suite
-- Commela: comments and documentation; 1.3.0 comment, help, README and Documentation pass
+- Pshelly: PowerShell expert; onboarding plan, 1.3.0 code fixes and Pester suite, 1.4.0 (D8) changes and tests
+- Commela: comments and documentation; 1.3.0 comment, help, README and Documentation pass; 1.4.0 documentation review
 - Lawra: licensing review; 2026-12-07 licence sweep and 1.3.0 pre-release licence and notices check
 - Contesta: 1.3.0 official test run and audit (2026-12-08)
 
