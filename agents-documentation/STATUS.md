@@ -6,7 +6,7 @@ Last handoff: 2026-12-08
 https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.4.0).
 Not yet on the PowerShell Gallery: the human signs and publishes (next step 1).
 
-1.4.0 history: It implements the
+1.4.0 history: it implements the
 human's answers to the D6 behaviour questions (D8), two follow-ups (D9) and
 keeps End-before-Start (D10); see [DECISIONS.md](DECISIONS.md). Pshelly
 wrote each change with a test that failed on 1.3.0; Commela reviewed the
