@@ -139,3 +139,19 @@ both editions.
 - **Why:** each either fixes output that was wrong or makes the two
   editions agree; the human, 2026-12-08. Minor version (1.4.0): the changes
   touch edge cases only, and the human chose them knowingly.
+
+## D9: Line breaks in Get-OZODelimiterSubString; literal null JSON (2026-12-08)
+
+Two follow-ups Pshelly found while implementing D8; the human took the
+consultant's recommendation on both.
+
+- **Every `Get-OZODelimiterSubString` case crosses line breaks**, as
+  `-Start` alone, `-End` alone and the only-End case already do after D8.
+  With both delimiters given, the only-Start and pair cases stopped at the
+  first line break (regex `.` without Singleline), so `"[a`nb]"` found no
+  pair. Goes into 1.4.0 with a test.
+- **A JSON file holding just `null`** returns the text `null` in
+  PowerShell 7 and nothing in 5.1. Left as it is (valid JSON, rare) and
+  documented.
+- **Why:** completes D8's consistency fix; for `null`, either change would
+  be a guess. The human, 2026-12-08.
