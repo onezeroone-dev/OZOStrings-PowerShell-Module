@@ -16,7 +16,7 @@ Function Convert-OZOJsonFileToString {
         .SYNOPSIS
         Converts a JSON file to a compressed JSON string.
         .DESCRIPTION
-        The Convert-OZOJsonFileToString function reads a JSON file and returns its content as one compressed JSON string, with the white space between elements removed. A top-level array stays an array, even when it has one element or none. Objects nested deeper than the Depth parameter allows are converted to their string form.
+        The Convert-OZOJsonFileToString function reads a JSON file and returns its content as one compressed JSON string, with the white space between elements removed. A top-level array stays an array, even when it has one element or none. Objects nested deeper than the Depth parameter allows are converted to their string form. The file is always read as UTF-8, as the JSON standard (RFC 8259) requires, in both Windows PowerShell 5.1 and PowerShell 7; a byte order mark, if present, is honoured, so UTF-8 and UTF-16 files with a byte order mark also read correctly. A file that is empty or holds only white space returns no output.
         .PARAMETER Path
         Specifies the path to the JSON file to convert. The path is used literally, so characters such as [ and ] aren't treated as wildcards.
         .PARAMETER Depth
@@ -27,11 +27,11 @@ Function Convert-OZOJsonFileToString {
         .INPUTS
         None. You can't pipe objects to this function.
         .OUTPUTS
-        System.String. This function returns the compressed JSON string.
+        System.String. This function returns the compressed JSON string, or no output for an empty file.
         .LINK
         https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/blob/main/Documentation/Convert-OZOJsonFileToString.md
         .NOTES
-        Known issue: Windows PowerShell 5.1 reads a UTF-8 file that has no byte order mark as ANSI, so characters outside ASCII are garbled there. PowerShell 7 reads it correctly.
+        A file saved in an ANSI code page (such as Windows-1252) that contains characters outside ASCII isn't valid UTF-8, so those characters are read as the Unicode replacement character. Save such files as UTF-8.
     #>
 
     # Parameters
@@ -43,8 +43,15 @@ Function Convert-OZOJsonFileToString {
     )
     # Try to read the file and convert the JSON to a string
     Try {
-        # Read the file and convert the JSON to objects
-        $Object = (ConvertFrom-OZOJsonText -Json (Get-Content -LiteralPath $Path -Raw -ErrorAction Stop))
+        # Read the file as UTF-8 in both editions (a byte order mark, if present, selects its encoding instead); the path is resolved against the current PowerShell location, not the process's working folder
+        [String]$Json = [System.IO.File]::ReadAllText($PSCmdlet.GetUnresolvedProviderPathFromPSPath($Path),(New-Object -TypeName System.Text.UTF8Encoding -ArgumentList $false))
+        # Determine if the file is empty or holds only white space
+        If ([String]::IsNullOrWhiteSpace($Json) -eq $true) {
+            # File is empty; return no output, in both editions
+            return
+        }
+        # Convert the JSON to objects
+        $Object = (ConvertFrom-OZOJsonText -Json $Json)
         # Determine if the JSON is an array
         If ($Object -is [Array]) {
             # JSON is an array; drop the PSObject wrapper, which Windows PowerShell 5.1's ConvertTo-Json writes as {"value":...,"Count":...}
@@ -64,7 +71,7 @@ Function Convert-OZOJsonStringToFile {
         .SYNOPSIS
         Converts a JSON string to a formatted JSON file.
         .DESCRIPTION
-        The Convert-OZOJsonStringToFile function converts a JSON string to formatted (indented) JSON and writes it to a file, replacing any file that already exists at that path. A top-level array stays an array, even when it has one element or none. Objects nested deeper than the Depth parameter allows are converted to their string form.
+        The Convert-OZOJsonStringToFile function converts a JSON string to formatted (indented) JSON and writes it to a file, replacing any file that already exists at that path. A top-level array stays an array, even when it has one element or none. Objects nested deeper than the Depth parameter allows are converted to their string form. The function supports the WhatIf and Confirm parameters; with WhatIf, it still checks the JSON string (and throws if it isn't valid) but writes no file.
         .PARAMETER Path
         Specifies the path of the JSON file to write. The folder must already exist; a bare file name is written to the current location. The path is used literally, so characters such as [ and ] aren't treated as wildcards.
         .PARAMETER JsonString
@@ -79,6 +86,9 @@ Function Convert-OZOJsonStringToFile {
         .EXAMPLE
         Convert-OZOJsonStringToFile -Path "$env:TEMP\example.json" -JsonString '{"Name":"Tom"}' -Encoding UTF8NoBOM
         This command writes the JSON string to the file example.json in the temporary folder, encoded as UTF-8 without a byte order mark in both Windows PowerShell 5.1 and PowerShell 7.
+        .EXAMPLE
+        Convert-OZOJsonStringToFile -Path "$env:TEMP\example.json" -JsonString '{"Name":"Tom"}' -WhatIf
+        This command checks the JSON string and shows which file it would write, without writing it.
         .INPUTS
         None. You can't pipe objects to this function.
         .OUTPUTS
@@ -88,7 +98,7 @@ Function Convert-OZOJsonStringToFile {
     #>
 
     # Parameters
-    [CmdLetBinding()]
+    [CmdLetBinding(SupportsShouldProcess=$true,ConfirmImpact="Medium")]
     Param (
         [Parameter(Mandatory=$true,HelpMessage="Specifies the path of the JSON file to write. The folder must already exist; a bare file name is written to the current location. The path is used literally, so characters such as [ and ] aren't treated as wildcards.")][ValidateScript({$Parent = (Split-Path -Path $_ -Parent); [String]::IsNullOrEmpty($Parent) -Or (Test-Path -LiteralPath $Parent)})][String]$Path,
         [Parameter(Mandatory=$true,HelpMessage="Specifies the JSON string to convert.")][String]$JsonString,
@@ -106,6 +116,11 @@ Function Convert-OZOJsonStringToFile {
         }
         # Convert the objects back to formatted JSON
         [String]$Json = (ConvertTo-Json -InputObject $Object -Depth $Depth -ErrorAction Stop)
+        # Determine if the caller declined to write the file (-WhatIf, or No at a -Confirm prompt)
+        If ($PSCmdlet.ShouldProcess($Path,"Write JSON file") -eq $false) {
+            # Caller declined; write nothing
+            return
+        }
         # Determine if an encoding was requested
         If ([String]::IsNullOrEmpty($Encoding) -eq $true) {
             # No encoding was requested; write the file with the default encoding of Set-Content, as earlier versions did
@@ -180,7 +195,7 @@ Function Get-OZODelimiterSubString {
         .PARAMETER Start
         Specifies the start delimiter. When you use Start without End, the function returns the text after the first Start, or the original string if it doesn't contain Start. When you use Start with End and the string doesn't contain Start, the function returns the text before End.
         .PARAMETER End
-        Specifies the end delimiter. When you use End without Start, the function returns the text before the first End, or the original string if it doesn't contain End. When you use End with Start and the string doesn't contain End, the function returns the text after the first Start.
+        Specifies the end delimiter. When you use End without Start, the function returns the text before the first End, or the original string if it doesn't contain End. When you use End with Start and the string doesn't contain End, the function returns the text after the first Start. When you use End with Start and the string contains End but not Start, the function returns the text before the first End, as it does for End alone.
         .EXAMPLE
         $subStringsList = Get-OZODelimiterSubString -String "2023-06-20T14:18:09-05:00{226da830-da5c-42af-83fd-37467b753ec6}" -Start "{" -End "}"
         $subStringsList[0]
@@ -206,7 +221,7 @@ Function Get-OZODelimiterSubString {
         .LINK
         https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/blob/main/Documentation/Get-OZODelimiterSubString.md
         .NOTES
-        Known issue: with both delimiters given and only End found, the function returns the text before the last End, while End alone returns the text before the first End. Thanks to a Stack Overflow question about returning a List[String] (https://stackoverflow.com/questions/67626879/system-collections-generic-liststring-as-return-value) for explaining how to write a function that consistently returns a List.
+        Thanks to a Stack Overflow question about returning a List[String] (https://stackoverflow.com/questions/67626879/system-collections-generic-liststring-as-return-value) for explaining how to write a function that consistently returns a List.
     #>
 
     # Parameters
@@ -273,8 +288,8 @@ Function Get-OZODelimiterSubString {
                 $Results.Add([Regex]::Match($String,("(?<=" + $StartPattern + ").*")).Value)
             # ElseIf determine if String contains only End
             } ElseIf ($String.Contains($End) -eq $true) {
-                # String contains only End; add the string leading up to the last End to the list
-                $Results.Add([Regex]::Match($String,(".*(?=" + $EndPattern + ")")).Value)
+                # String contains only End; add the substring leading up to the first End to the list, as when End is used alone
+                $Results.Add($String.Substring(0,$String.IndexOf($End,[System.StringComparison]::Ordinal)))
             } Else {
                 # String contains neither Start nor End; add the original unaltered string to the list
                 $Results.Add($String)
@@ -295,7 +310,7 @@ Function Get-OZOEndSubString {
         .PARAMETER String
         Specifies the string to process. You can pipe strings to this function.
         .PARAMETER Length
-        Specifies the number of characters to return.
+        Specifies the number of characters to return, from 0 up. A negative Length is rejected when the parameters are bound.
         .EXAMPLE
         Get-OZOEndSubString -String "The quick brown fox jumps over the lazy dog." -Length 8
         This command returns the last 8 characters of the string: azy dog.
@@ -315,7 +330,7 @@ Function Get-OZOEndSubString {
     [OutputType([String])]
     Param (
         [Parameter(Mandatory=$true,HelpMessage="Specifies the string to process. You can pipe strings to this function.",ValueFromPipeline=$true)][String]$String,
-        [Parameter(Mandatory=$true,HelpMessage="Specifies the number of characters to return.")][Int32]$Length
+        [Parameter(Mandatory=$true,HelpMessage="Specifies the number of characters to return, from 0 up.")][ValidateRange(0,[Int32]::MaxValue)][Int32]$Length
     )
     Process {
         # Determine if Length is less than or equal to the length of String
@@ -335,27 +350,28 @@ Function Get-OZOIndexSubString {
         .SYNOPSIS
         Gets the characters of a string from a starting position.
         .DESCRIPTION
-        The Get-OZOIndexSubString function returns up to Length characters of a string, starting with the character at position Index. Positions start at 1, and an Index of 0 means the same as 1. If fewer than Length characters remain from Index to the end of the string, the function returns the rest of the string.
+        The Get-OZOIndexSubString function returns up to Length characters of a string, starting with the character at position Index. Positions start at 1, and an Index of 0 means the same as 1. If fewer than Length characters remain from Index to the end of the string, the function returns the rest of the string. A Length of 0 returns an empty string. If Index is greater than the length of the string, the function returns no output.
         .PARAMETER String
         Specifies the string to process. You can pipe strings to this function.
         .PARAMETER Index
-        Specifies the position of the first character to return, where the first character of the string is at position 1. An Index of 0 means the same as 1.
+        Specifies the position of the first character to return, where the first character of the string is at position 1. An Index of 0 means the same as 1. A negative Index is rejected when the parameters are bound.
         .PARAMETER Length
-        Specifies the number of characters to return.
+        Specifies the number of characters to return, from 0 up. A negative Length is rejected when the parameters are bound.
         .EXAMPLE
         Get-OZOIndexSubString -String "The quick brown fox jumps over the lazy dog." -Index 8 -Length 4
         This command returns 4 characters starting with the eighth: ck b.
         .EXAMPLE
         "The quick brown fox jumps over the lazy dog." | Get-OZOIndexSubString -Index 8 -Length 4
         This command pipes the string to the function and returns the same result.
+        .EXAMPLE
+        Get-OZOIndexSubString -String "Hello" -Index 5 -Length 3
+        This command starts at the last character, so only one character remains, and returns o.
         .INPUTS
         System.String. You can pipe strings to this function.
         .OUTPUTS
-        System.String. This function returns one string for each input string.
+        System.String. This function returns one string for each input string whose length is at least Index, and no output for a shorter string.
         .LINK
         https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/blob/main/Documentation/Get-OZOIndexSubString.md
-        .NOTES
-        Known issues: when Index is greater than the length of the string, the function returns no output; a negative Index causes an error.
     #>
 
     # Parameters
@@ -363,21 +379,17 @@ Function Get-OZOIndexSubString {
     [OutputType([String])]
     Param (
         [Parameter(Mandatory=$true,HelpMessage="Specifies the string to process. You can pipe strings to this function.",ValueFromPipeline=$true)][String]$String,
-        [Parameter(Mandatory=$true,HelpMessage="Specifies the position of the first character to return, where the first character of the string is at position 1. An Index of 0 means the same as 1.")][Int32]$Index,
-        [Parameter(Mandatory=$true,HelpMessage="Specifies the number of characters to return.")][Int32]$Length
+        [Parameter(Mandatory=$true,HelpMessage="Specifies the position of the first character to return, where the first character of the string is at position 1. An Index of 0 means the same as 1.")][ValidateRange(0,[Int32]::MaxValue)][Int32]$Index,
+        [Parameter(Mandatory=$true,HelpMessage="Specifies the number of characters to return, from 0 up.")][ValidateRange(0,[Int32]::MaxValue)][Int32]$Length
     )
     Process {
         # Determine if Index is 0 or 1
         If ($Index -eq 0 -Or $Index -eq 1) {
             # Index is 0 or 1; return the result of Get-OZOStartSubString
             return (Get-OZOStartSubString -String $String -Length $Length)
-        # ElseIf determine if Index equals the length of String
-        } ElseIf ($Index -eq $String.Length) {
-            # Index equals the length of String; return the last character
-            return $String.Substring($String.Length - 1)
-        # ElseIf determine if Index is less than the length of String
-        } ElseIf ($Index -lt $String.Length) {
-            # Index is less than the length of String; convert it to a zero-based start in a new variable, because Index must stay unchanged for the next pipeline item
+        # ElseIf determine if Index is less than or equal to the length of String
+        } ElseIf ($Index -le $String.Length) {
+            # Index is within String; convert it to a zero-based start in a new variable, because Index must stay unchanged for the next pipeline item
             [Int32]$StartIndex = $Index - 1
             # Determine if Length characters remain from StartIndex to the end of String
             If ($Length -le ($String.Length - $StartIndex)) {
@@ -385,9 +397,10 @@ Function Get-OZOIndexSubString {
                 return $String.Substring($StartIndex,$Length)
             } Else {
                 # Fewer than Length characters remain; return the rest of String from StartIndex
-                return $String.Substring($String.Length - ($String.Length - $StartIndex))
+                return $String.Substring($StartIndex)
             }
         }
+        # Index is past the end of String; return no output
     }
 }
 
@@ -397,7 +410,7 @@ Function Get-OZOReverseString {
         .SYNOPSIS
         Reverses a string.
         .DESCRIPTION
-        The Get-OZOReverseString function returns the characters of a string in reverse order.
+        The Get-OZOReverseString function returns the characters of a string in reverse order. It reverses text elements rather than single UTF-16 code units, so a character made of a surrogate pair (such as an emoji) or a base character with combining marks (such as e with a combining acute accent) stays intact. Windows PowerShell 5.1 uses the .NET Framework's older text-element rules, so sequences joined with a zero-width joiner, flags and skin-tone modifiers can still be split there; PowerShell 7 keeps them together.
         .PARAMETER String
         Specifies the string to reverse. You can pipe strings to this function.
         .EXAMPLE
@@ -421,12 +434,25 @@ Function Get-OZOReverseString {
         [Parameter(Mandatory=$true,HelpMessage="Specifies the string to reverse. You can pipe strings to this function.",ValueFromPipeline=$true)][String]$String
     )
     Process {
-        # Convert the string to a character array
-        [Array]$Gnirts = $String.ToCharArray()
-        # Reverse the character array
-        [Array]::Reverse($Gnirts)
-        # Return the reversed characters joined as one string
-        return -Join $Gnirts
+        # Find where each text element starts, so surrogate pairs and combining marks are kept together (works in .NET Framework and .NET)
+        [Int32[]]$Starts = [System.Globalization.StringInfo]::ParseCombiningCharacters($String)
+        # Create a string builder for the reversed text
+        $Gnirts = (New-Object -TypeName System.Text.StringBuilder -ArgumentList $String.Length)
+        # Iterate over the text elements from the last to the first
+        For ($Count = $Starts.Count - 1; $Count -ge 0; $Count--) {
+            # Determine if this is the last text element
+            If ($Count -eq ($Starts.Count - 1)) {
+                # Last text element; it runs to the end of String
+                [Int32]$ElementEnd = $String.Length
+            } Else {
+                # Not the last text element; it runs to the start of the next one
+                [Int32]$ElementEnd = $Starts[$Count + 1]
+            }
+            # Append the text element to the string builder
+            $null = $Gnirts.Append($String,$Starts[$Count],($ElementEnd - $Starts[$Count]))
+        }
+        # Return the reversed text elements as one string
+        return $Gnirts.ToString()
     }
 }
 
@@ -440,7 +466,7 @@ Function Get-OZOStartSubString {
         .PARAMETER String
         Specifies the string to process. You can pipe strings to this function.
         .PARAMETER Length
-        Specifies the number of characters to return.
+        Specifies the number of characters to return, from 0 up. A negative Length is rejected when the parameters are bound.
         .EXAMPLE
         Get-OZOStartSubString -String "The quick brown fox jumps over the lazy dog." -Length 8
         This command returns the first 8 characters of the string: The quic.
@@ -460,7 +486,7 @@ Function Get-OZOStartSubString {
     [OutputType([String])]
     Param (
         [Parameter(Mandatory=$true,HelpMessage="Specifies the string to process. You can pipe strings to this function.",ValueFromPipeline=$true)][String]$String,
-        [Parameter(Mandatory=$true,HelpMessage="Specifies the number of characters to return.")][Int32]$Length
+        [Parameter(Mandatory=$true,HelpMessage="Specifies the number of characters to return, from 0 up.")][ValidateRange(0,[Int32]::MaxValue)][Int32]$Length
     )
     Process {
         # Determine if Length is less than or equal to the length of String
