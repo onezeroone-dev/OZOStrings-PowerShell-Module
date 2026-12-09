@@ -4,8 +4,11 @@ Last handoff: 2026-12-08
 
 **Released: v1.3.0** (2026-12-08, merge `25ff661`,
 https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.3.0).
-Not yet on the PowerShell Gallery: the human signs and publishes with
-OZO-Publish-PowerShell 2.0.0.
+On the PowerShell Gallery, fully signed (the human published it with
+OZO-Publish-PowerShell 2.0.0). Verified 2026-12-08 by the consultant: the
+tool's `-VerifyOnly` (package matches the tag, every code file signed) and
+the independent Verified-Upgrade check (`.psd1` and `.psm1` signed by
+Sectigo `19427FB7...529D`, timestamped; 0 failures).
 
 OZOStrings **1.3.0** history: Pshelly built a
 Pester suite (committed before any fix), then fixed the verified bugs B1-B12
@@ -34,10 +37,7 @@ None.
 
 ## Next steps
 
-1. **The human:** sign and publish 1.3.0 to the PowerShell Gallery with
-   OZO-Publish-PowerShell 2.0.0, then check it as in that tool's STATUS
-   (its own check, an independent `-VerifyOnly`, the Verified-Upgrade check).
-2. After the human answers the D6 questions below, implement any agreed
+1. After the human answers the D6 questions below, implement any agreed
    change in a 1.4.0 (each with a test; the characterisation tests that
    pin today's behaviour show exactly what changes).
 
