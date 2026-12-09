@@ -30,7 +30,7 @@ The function returns one `List[String]` object for each input string, so use an 
 | `Start` and `End`, identical | Two or more times | Each substring between neighbouring delimiters |
 | `Start` and `End`, identical | Once | Nothing (the list is empty) |
 | `Start` and `End` | Only `Start` | The text after the first `Start` |
-| `Start` and `End` | Only `End` | The text before the last `End` |
+| `Start` and `End` | Only `End` | The text before the first `End` |
 | `Start` and `End` | Neither | The original string |
 | `Start` only | `Start` | The text after the first `Start` |
 | `End` only | `End` | The text before the first `End` |
@@ -108,7 +108,7 @@ This command returns one list for each piped string, and `ForEach-Object` shows 
 
 ### -End
 
-Specifies the end delimiter. When you use `End` without `Start`, the function returns the text before the first `End`, or the original string if it doesn't contain `End`. When you use `End` with `Start` and the string doesn't contain `End`, the function returns the text after the first `Start`.
+Specifies the end delimiter. When you use `End` without `Start`, the function returns the text before the first `End`, or the original string if it doesn't contain `End`. When you use `End` with `Start` and the string doesn't contain `End`, the function returns the text after the first `Start`. When you use `End` with `Start` and the string contains `End` but not `Start`, the function returns the text before the first `End`, as it does for `End` alone.
 
 #### Parameter properties
 
@@ -200,10 +200,7 @@ This function returns one list of substrings for each input string.
 
 - Before version 1.3.0, `Start` and `End` accepted only one character, identical delimiters made the function run forever, and some characters were treated as regular-expression or wildcard characters. A single character still works as a delimiter.
 - Thanks to [a Stack Overflow question about returning a List[String]](https://stackoverflow.com/questions/67626879/system-collections-generic-liststring-as-return-value) for explaining how to write a function that consistently returns a list.
-
-### Known issues
-
-- With both delimiters given and only `End` found, the function returns the text before the **last** `End`, while `End` alone returns the text before the **first** `End`. This difference may change in a later version, so don't rely on it.
+- Before version 1.4.0, with both delimiters given and only `End` found, the function returned the text before the **last** `End`; it now returns the text before the **first** `End`, as `End` alone does.
 
 ## Related Links
 

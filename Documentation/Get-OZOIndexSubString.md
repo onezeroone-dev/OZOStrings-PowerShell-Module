@@ -18,7 +18,7 @@ Get-OZOIndexSubString
 
 ## Description
 
-The `Get-OZOIndexSubString` function returns up to `Length` characters of a string, starting with the character at position `Index`. Positions start at 1, and an `Index` of 0 means the same as 1. If fewer than `Length` characters remain from `Index` to the end of the string, the function returns the rest of the string.
+The `Get-OZOIndexSubString` function returns up to `Length` characters of a string, starting with the character at position `Index`. Positions start at 1, and an `Index` of 0 means the same as 1. If fewer than `Length` characters remain from `Index` to the end of the string, the function returns the rest of the string. A `Length` of 0 returns an empty string. If `Index` is greater than the length of the string, the function returns no output.
 
 ## Examples
 
@@ -47,11 +47,23 @@ This command returns 4 characters, starting with the eighth character of the str
 
 This command returns 4 characters from each piped string, starting with the fifth.
 
+### Example 3: Start at the last character
+
+```powershell
+Get-OZOIndexSubString -String "Hello" -Index 5 -Length 3
+```
+
+```Output
+o
+```
+
+This command starts at the last character, so only one character remains, and returns it.
+
 ## Parameters
 
 ### -Index
 
-Specifies the position of the first character to return, where the first character of the string is at position 1. An `Index` of 0 means the same as 1.
+Specifies the position of the first character to return, where the first character of the string is at position 1. An `Index` of 0 means the same as 1. A negative `Index` is rejected when the parameters are bound.
 
 #### Parameter properties
 
@@ -76,7 +88,7 @@ Specifies the position of the first character to return, where the first charact
 
 ### -Length
 
-Specifies the number of characters to return.
+Specifies the number of characters to return, from 0 up. A negative `Length` is rejected when the parameters are bound.
 
 #### Parameter properties
 
@@ -138,16 +150,11 @@ You can pipe strings to this function.
 
 ### System.String
 
-This function returns one string for each input string.
+This function returns one string for each input string whose length is at least `Index`, and no output for a shorter string.
 
 ## Notes
 
-### Known issues
-
-- When `Index` is greater than the length of the string, the function returns no output.
-- A negative `Index` causes an error.
-
-These cases may change in a later version, so don't rely on them.
+- Before version 1.4.0, when `Index` equalled the length of the string, the function returned the last character whatever `Length` was (so `-Length 0` returned one character), and a negative `Index` or `Length` failed with a .NET error.
 
 ## Related Links
 

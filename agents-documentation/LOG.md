@@ -2,6 +2,11 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-08 (1.4.0, D8)
+
+- Agents: Pshelly
+- Failing tests first (`b56888f`: 25 failures on 7, 24 on 5.1 against 1.3.0), then D8 items 1-7 in `b9fb18a`; characterisation tests updated, not deleted; the 5.1/7 skips are gone. Manifest 1.4.0, CHANGELOG row, help and Documentation pages updated (Commela to review).
+- Suite: 191 passed, 0 skipped, exit 0 in pwsh 7.6.10 and 5.1.26100. PSScriptAnalyzer 1.25.0: 0 findings. Not merged or released; Contesta not yet run.
 ## 2026-12-08 (release)
 
 - Agents: consultant
