@@ -27,6 +27,7 @@ The function returns one `List[String]` object for each input string, so use an 
 | Delimiters given | Found in the string | The list holds |
 |---|---|---|
 | `Start` and `End`, different | Both | Each substring between a `Start` and the next `End` |
+| `Start` and `End`, different | Both, but every `End` comes before every `Start` (such as `}a{`) | Nothing (the list is empty), because an `End` before a `Start` isn't a pair |
 | `Start` and `End`, identical | Two or more times | Each substring between neighbouring delimiters |
 | `Start` and `End`, identical | Once | Nothing (the list is empty) |
 | `Start` and `End` | Only `Start` | The text after the first `Start` |
