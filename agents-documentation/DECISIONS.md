@@ -107,3 +107,35 @@ supersedes the old one, and note that in the old entry.
   length, the last character is returned whatever `-Length` is
   (`-Index 3 -Length 0` on `abc` gives `c`); negative `-Length` throws in
   the three substring functions. Both pinned by characterisation tests.
+
+## D8: The human's answers to D6, for 1.4.0 (2026-12-08)
+
+The human took the consultant's recommendation on every D6 and D7 item
+("go with your recommendations"), after reviewing examples run on 1.3.0 in
+both editions.
+
+- **`Get-OZOIndexSubString`:** `-Length` is always honoured; the special
+  case that returns the last character when `-Index` equals the string
+  length goes (`-Index 5 -Length 0` on `Hello` returns an empty string, and
+  `-Index 5 -Length 3` returns `o`). Kept: 1-based, 0 means 1, past the end
+  returns nothing.
+- **Negative `-Index` or `-Length`:** `[ValidateRange]` on `-Length` in the
+  three substring functions and on `-Index`, so they fail at parameter
+  binding with a clear message instead of a .NET exception (both already
+  failed).
+- **`Convert-OZOJsonFileToString` encoding:** always read as UTF-8 (BOM
+  honoured if present), in both editions, as JSON's standard (RFC 8259)
+  requires. ANSI files with non-ASCII characters then read wrongly on 5.1,
+  as they already do on 7. Note in the CHANGELOG.
+- **Empty JSON file:** returns nothing in both editions (7 returned the
+  text `null`).
+- **`Get-OZODelimiterSubString`, only End found with both delimiters
+  given:** the text before the **first** End, as with `-End` alone (was the
+  last End).
+- **`Convert-OZOJsonStringToFile`:** `SupportsShouldProcess` (`-WhatIf`,
+  `-Confirm`).
+- **`Get-OZOReverseString`:** reverse by text element (grapheme), so
+  surrogate pairs and combining marks stay intact.
+- **Why:** each either fixes output that was wrong or makes the two
+  editions agree; the human, 2026-12-08. Minor version (1.4.0): the changes
+  touch edge cases only, and the human chose them knowingly.
