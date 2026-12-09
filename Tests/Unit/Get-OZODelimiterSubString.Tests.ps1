@@ -221,4 +221,18 @@ Describe "Get-OZODelimiterSubString" {
             $Both[0] | Should -BeExactly $StartOnly[0]
         }
     }
+
+    # Characterisation: passes on 1.3.0 and 1.4.0 by design; the human decided in D10 to keep it, because an End before the Start isn't a pair
+    Context "Every End before every Start (characterisation, D10)" {
+        It "returns one empty list for '<String>' (no pair; passes by design)" -ForEach @(
+            @{ String = "}a{" }
+            @{ String = "x}a{b" }
+        ) {
+            # Exactly one List[String] object, so an empty list can't pass on no output
+            $Output = @(Get-OZODelimiterSubString -String $String -Start "{" -End "}")
+            $Output.Count | Should -Be 1
+            $Output[0] -is [System.Collections.Generic.List[String]] | Should -BeTrue
+            $Output[0].Count | Should -Be 0
+        }
+    }
 }
