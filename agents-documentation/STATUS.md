@@ -31,31 +31,35 @@ upgrade steps with a pointer to it (PaulBlart's finding M2; procedure by
 Pshelly, reviewed by PaulBlart). Docs only; the unit suite still passes in
 both editions (Commela's run), so Contesta's verdict above stands.
 
+**1.4.0 on `development` (2026-12-08):** Pshelly implemented D8 and D9,
+each with a test; Commela reviewed the help and docs. Contesta's official
+audit at `968b9fe`: **Green and sound**. 199 passed, 1 skipped (the other
+edition's flag/zero-width-joiner test), exit 0, in pwsh 7.6.10 and Windows
+PowerShell 5.1.26100.9818 (Pester 6.2.0); PSScriptAnalyzer 0 findings.
+24 of 26 mutants killed (some in one edition only, as expected); see
+[KNOWLEDGE.md](KNOWLEDGE.md). One gap: no test reads a relative or PSDrive
+path in `Convert-OZOJsonFileToString` (mutant A7 survived).
+
 ## Blocker
 
 None.
 
 ## Next steps
 
-1. **1.4.0:** implement the human's answers to D6 ([DECISIONS.md](DECISIONS.md) D8):
-   Pshelly, each change with a test (the characterisation tests that pin
-   1.3.0's behaviour are updated, not deleted); then Contesta.
+1. **Pshelly (recommended before merge):** add the relative and
+   `TestDrive:\` path test for `Convert-OZOJsonFileToString` (kills A7).
+2. **Ask the human:** "OK to run merge-release for OZOStrings v1.4.0?"
 
 ## Done but unverified
 
 - Linux and macOS: the manifest declares Core, but the suite has only run
   on Windows (D5).
 
-## Open questions (D6 and D7)
+## Open questions
 
-- `Get-OZOIndexSubString`: `-Index` is 1-based and 0 means 1; past the end
-  returns nothing; `-Index` equal to the length returns the last character
-  whatever `-Length` is; negative `-Index` or `-Length` throws. Intended?
-- `Convert-OZOJsonFileToString` on 5.1 reads BOM-less UTF-8 as ANSI.
-  Fixing it changes how ANSI files read on 5.1. Change, or document only?
-- `Get-OZODelimiterSubString` with both delimiters, when only End is found,
-  returns the text before the **last** End; with `-End` alone, the first.
-  Make them consistent?
-- Smaller: `[ValidateRange]` on `-Length`/`-Index`; `SupportsShouldProcess`
-  on `Convert-OZOJsonStringToFile`; surrogate pairs in
-  `Get-OZOReverseString`; an empty file in `Convert-OZOJsonFileToString`.
+- The D6 and D7 questions are settled by D8 and D9 ([DECISIONS.md](DECISIONS.md)).
+- New (Contesta, 2026-12-08, for the human via Pshelly):
+  `Get-OZODelimiterSubString` with both delimiters, when both are found but
+  every End comes before every Start (`"}a{"`, `"x}a{b"`), returns an empty
+  list. That's undocumented and untested, and differs from the only-Start
+  and only-End rules. Keep and document, or change?

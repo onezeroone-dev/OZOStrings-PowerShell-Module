@@ -12,9 +12,13 @@ Labels: **Verified** (observed or tested, with evidence) · **Inferred**
 
   Exit 0 only when the whole run passed; refuses an elevated session; warns
   about each skipped test. Files are written only in TestDrive.
-  **Verified** 2026-12-08 after Contesta's audit fixes: pwsh 7.6.10 and 5.1
-  each 163 passed, 1 skipped (after Contesta's second audit) (an edition-specific characterisation of the
-  BOM-less UTF-8 read, D6; each edition skips the other's); both exit 0.
+  **Verified** 2026-12-08 by Contesta's official 1.4.0 run at `968b9fe`:
+  pwsh 7.6.10 and Windows PowerShell 5.1.26100.9818 (Pester 6.2.0) each 199
+  passed, 1 skipped (the other edition's flag/zero-width-joiner test in
+  `Get-OZOReverseString.Tests.ps1`), both exit 0. (1.3.0: 163 passed, 1
+  skipped.) Start the 5.1 run with a clean `PSModulePath`; started from
+  pwsh 7 it inherits 7's module paths and `Module.Tests.ps1` fails to load
+  (`Import-PowerShellDataFile` not found), see the shared pitfalls file.
 - **Calls that could hang** go through `Invoke-OZOTestWithTimeout` in
   `Tests/Support/Import-OZOStringsUnderTest.ps1` (new runspace, 5 s timeout,
   then `Stop()` and a garbage collection; `Error` also carries
@@ -46,7 +50,7 @@ Labels: **Verified** (observed or tested, with evidence) · **Inferred**
 
 ## Architecture and key facts
 
-- One script module, manifest version 1.3.0 (UTF-8 with BOM),
+- One script module, manifest version 1.4.0 (UTF-8 with BOM),
   `PowerShellVersion = '5.1'`, `CompatiblePSEditions` Desktop and Core, no
   dependencies, explicit `FunctionsToExport` (7 functions),
   `VariablesToExport = @()`. One private helper, `ConvertFrom-OZOJsonText`.
@@ -80,8 +84,14 @@ describe 1.2.1.
   (B12). Every `.LINK` URL pointed at OZO-PowerShell-Module and, because a
   `# Parameters` comment followed each `#>` directly, Get-Help appended
   "Parameters" to the URL; fixed with a blank line. **Verified**.
-- **Still open (D6):** 5.1 reads a BOM-less UTF-8 JSON file as ANSI;
-  `Get-OZOIndexSubString` contract; greedy versus first End.
+- **Settled in 1.4.0 (D8, D9), formerly open under D6:** JSON files are
+  always read as UTF-8 (BOM honoured) in both editions; the
+  `Get-OZOIndexSubString` contract (`-Length` always honoured, negative
+  values rejected at binding); only-End with both delimiters takes the
+  first End; every `Get-OZODelimiterSubString` case crosses line breaks.
+  Each has a test, proven by Contesta's 1.4.0 mutants below. Still by
+  design: a JSON file holding just `null` returns `null` on 7 and nothing
+  on 5.1 (D9, pinned per edition).
 - **Watch for:** don't change a parameter variable inside a `Process`
   block; the change carries to the next pipeline item (`$Index` in
   `Get-OZOIndexSubString` did, caught by its pipeline test).
@@ -153,3 +163,38 @@ Survivors: **N15** identical branch at `-ge 2` and **N29** EndSubString
 `-le` to `-lt` (both equivalent); **N19** (first End instead of last) and
 **N32** (ValidateSet removed from `-Encoding`) survived, and Pshelly then
 added tests that kill both (4b4f149, verified in both editions).
+
+## Mutants, 1.4.0 (2026-12-08; harness in the scratchpad, not kept)
+
+Contesta's official audit at `968b9fe`: full suite per mutant, both
+editions, Pester in a child process (`-NonInteractive`) on a scratch copy,
+restored from saved bytes and hash-checked. Baseline on the copy: 199
+passed, 1 skipped in each edition.
+
+- **Killed in both editions:** **A1** restore the 1.3.0 Index==Length
+  branch; **A2** no ValidateRange on `-Index`; **A3/A4/A5** no ValidateRange
+  on `-Length` (Index, Start, End functions); **A10** greedy `.*(?=End)` for
+  only-End; **A11** ShouldProcess call removed (only the `-Encoding` rows
+  catch it: without `-Encoding`, `Set-Content` honours the inherited
+  `-WhatIf` itself); **A12** ShouldProcess moved before the conversion;
+  **A13** `ToCharArray` reversal; **A14** Singleline dropped from the pair
+  regex; **A15** only-Start back to a regex without Singleline; **A16**
+  (test mutant) per-edition `null` expectations swapped; **A18**
+  ConfirmImpact High; **A19** Reverse drops the first element; **A20**
+  `-le` to `-lt` (Index==Length returns nothing); **A21** rest-of-string
+  off by one; **A22** reverse by code point (surrogates kept, graphemes
+  split: the combining-mark test catches it in both, the flag/ZWJ test on
+  7 too); **A23/A24** lower bound 1 on `-Index` / `-Length`.
+- **Killed in one edition, equivalent in the other (expected):** **A6**
+  read with `Get-Content` again and **A26** read with
+  `[Text.Encoding]::Default` (both killed on 5.1; on 7 both already read
+  UTF-8); **A8** empty-file guard removed and **A9** guard as
+  `IsNullOrEmpty` (killed on 7; 5.1 already returns nothing); **A17**
+  literal `null` returns nothing on 7 too (killed on 7).
+- **Survived:** **A7** `ReadAllText($Path)` instead of
+  `GetUnresolvedProviderPathFromPSPath($Path)` in
+  `Convert-OZOJsonFileToString`: no test reads a relative or PSDrive
+  (`TestDrive:\`) path, so a regression that resolves against the
+  process's folder goes unseen (missing test, Pshelly). **A25** the
+  ShouldProcess target and action text changed: no test checks the
+  `-WhatIf` message (note; low value).
