@@ -192,5 +192,22 @@ Describe "Convert-OZOJsonStringToFile" {
             Convert-OZOJsonStringToFile -Path $script:Path -JsonString '{"a":1}' -Confirm:$false
             Get-OZOTestCompressedJson -Path $script:Path | Should -BeExactly '{"a":1}'
         }
+        It "names the operation and the target file in the -WhatIf message (Contesta's mutant A25)" {
+            # The message goes to the host, not a stream, so run the call in a child process of the same edition and read its standard output
+            $Target = Join-Path -Path $TestDrive -ChildPath "whatif-target.json"
+            $Script = Join-Path -Path $TestDrive -ChildPath "whatif.ps1"
+            Set-Content -LiteralPath $Script -Value @(
+                'Param ([String]$Manifest, [String]$Target)'
+                'Import-Module -Name $Manifest -Force -ErrorAction Stop'
+                'Convert-OZOJsonStringToFile -Path $Target -JsonString ''{"a":1}'' -WhatIf'
+            )
+            $Executable = (Get-Process -Id $PID).Path
+            $Output = @(& $Executable -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $Script -Manifest $OZOTestPsd1Path -Target $Target 2>&1)
+            $LASTEXITCODE | Should -Be 0
+            $Text = $Output -join "`n"
+            $Text | Should -Not -BeNullOrEmpty
+            $Text | Should -Match ('What if: Performing the operation "Write JSON file" on target "' + [Regex]::Escape($Target) + '"')
+            Test-Path -LiteralPath $Target | Should -BeFalse
+        }
     }
 }

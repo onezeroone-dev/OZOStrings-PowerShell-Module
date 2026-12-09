@@ -28,8 +28,8 @@ Describe "Get-OZOIndexSubString" {
         $Results[0] | Should -BeExactly "bc"
         $Results[1] | Should -BeExactly "vw"
     }
-    # Characterisation of 1.2.1 behaviour that is kept unchanged until the human decides the contract (see STATUS.md open questions)
-    Context "Index contract as in 1.2.1 (characterisation; open question)" {
+    # The Index contract the human settled in D8: 1-based, 0 means 1, Length honoured, past the end returns nothing
+    Context "Index contract (D8)" {
         It "treats Index as 1-based, so Index 0 and Index 1 both start at the first character" {
             Get-OZOIndexSubString -String $script:Fox -Index 0 -Length 4 | Should -BeExactly "The "
             Get-OZOIndexSubString -String $script:Fox -Index 1 -Length 4 | Should -BeExactly "The "

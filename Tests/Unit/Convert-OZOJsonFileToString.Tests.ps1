@@ -124,4 +124,25 @@ Describe "Convert-OZOJsonFileToString" {
             Convert-OZOJsonFileToString -Path $Path | Should -BeExactly '{"a":1}'
         }
     }
+
+    Context "Path resolution (Contesta's mutant A7)" {
+        BeforeAll {
+            # A unique name, so a regression that resolves against the process's folder (normally the repository root) can't find a file of the same name there
+            $script:RelativeName = "rel-" + [Guid]::NewGuid().ToString("N") + ".json"
+            $null = Write-OZOTestJsonFile -Json '{"a":1}' -Name $script:RelativeName
+        }
+        It "resolves a relative path against the current PowerShell location, not the process's folder" {
+            Test-Path -LiteralPath (Join-Path -Path ([System.Environment]::CurrentDirectory) -ChildPath $script:RelativeName) | Should -BeFalse
+            Push-Location -LiteralPath $TestDrive
+            Try {
+                $Result = Convert-OZOJsonFileToString -Path $script:RelativeName
+            } Finally {
+                Pop-Location
+            }
+            $Result | Should -BeExactly '{"a":1}'
+        }
+        It "reads a path on a PowerShell drive (TestDrive:)" {
+            Convert-OZOJsonFileToString -Path ("TestDrive:\" + $script:RelativeName) | Should -BeExactly '{"a":1}'
+        }
+    }
 }
