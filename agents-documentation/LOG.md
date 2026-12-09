@@ -2,6 +2,11 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-08 (release)
+
+- Agents: consultant
+- merge-release: PR #4 squash-merged as `25ff661`; release v1.3.0 at https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.3.0. `development` rebuilt from `main`. Docs rename confirmed on GitHub (only `Get-OZODelimiterSubString.md`). Gallery publish with OZO-Publish-PowerShell 2.0.0 waits for the human.
+
 ## 2026-12-08 (night, docs only)
 
 - Agents: consultant

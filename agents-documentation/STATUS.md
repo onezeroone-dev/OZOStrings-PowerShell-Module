@@ -2,7 +2,12 @@
 
 Last handoff: 2026-12-08
 
-OZOStrings **1.3.0** is ready for release on `development`. Pshelly built a
+**Released: v1.3.0** (2026-12-08, merge `25ff661`,
+https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.3.0).
+Not yet on the PowerShell Gallery: the human signs and publishes with
+OZO-Publish-PowerShell 2.0.0.
+
+OZOStrings **1.3.0** history: Pshelly built a
 Pester suite (committed before any fix), then fixed the verified bugs B1-B12
 (infinite loop with identical delimiters, undefined variables, regex
 delimiters, `[Char]` widened to `[String]`, JSON truncation and arrays,
@@ -25,14 +30,13 @@ both editions (Commela's run), so Contesta's verdict above stands.
 
 ## Blocker
 
-None. merge-release waits for the human's go-ahead.
+None.
 
 ## Next steps
 
-1. **Ask the human:** "OK to run merge-release for OZOStrings v1.3.0?" If
-   yes, run the `merge-release` skill (CHANGELOG 1.3.0 is dated
-   2026-Dec-08; correct it if the release is later). The human signs and
-   publishes to the PowerShell Gallery.
+1. **The human:** sign and publish 1.3.0 to the PowerShell Gallery with
+   OZO-Publish-PowerShell 2.0.0, then check it as in that tool's STATUS
+   (its own check, an independent `-VerifyOnly`, the Verified-Upgrade check).
 2. After the human answers the D6 questions below, implement any agreed
    change in a 1.4.0 (each with a test; the characterisation tests that
    pin today's behaviour show exactly what changes).
@@ -41,9 +45,6 @@ None. merge-release waits for the human's go-ahead.
 
 - Linux and macOS: the manifest declares Core, but the suite has only run
   on Windows (D5).
-- Commela renamed `Documentation/Get-OZODelimiterSubstring.md` to
-  `Get-OZODelimiterSubString.md`; check on GitHub after the merge that only
-  the new name exists (Windows is case-insensitive).
 
 ## Open questions (D6 and D7)
 
