@@ -166,3 +166,10 @@ consultant's recommendation on both.
 - **Why:** found by Contesta in the 1.4.0 audit; unchanged since at least
   1.3.0, and defensible as "no pair found". The human, on the consultant's
   recommendation, 2026-12-08.
+
+## D11: The Excel guard also covers tab and carriage return (2026-12-15)
+
+- **Decision:** `ConvertTo-OZOExcelLiteral` guards strings starting with `= + - @`, tab or carriage return (OWASP's CSV-injection list), not only `= + - @`.
+- **Alternatives:** the four characters the plan named.
+- **Why:** the consultant's call; no cost, and PaulBlart judged the wider set harmless defence in depth for .xlsx.
+- **Revisit if:** a report needs a leading tab kept as typed data.

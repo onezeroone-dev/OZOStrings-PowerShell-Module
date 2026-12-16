@@ -2,6 +2,13 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-15 (1.5.0 development, function consolidation)
+
+- Agents: consultant, Pshelly, PaulBlart, Commela, Contesta
+- Added `ConvertTo-OZOExcelLiteral` (from the OZO AD report scripts) for the Orchestrator function consolidation; version 1.5.0 on `development`.
+- PaulBlart: character set and StringBuilder approach sufficient for .xlsx; an ImportExcel integration test belongs in the AD scripts (Phase 2).
+- Contesta: Green and sound, 242 passed, 1 skipped per edition; her mutants C1-C15 in KNOWLEDGE.md (C9, C10 equivalent).
+
 ## 2026-12-08 (release 1.4.0)
 
 - Agents: consultant
