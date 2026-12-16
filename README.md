@@ -1,6 +1,6 @@
 # OZOStrings
 
-OZOStrings is a PowerShell module of small string helpers: it gets part of a string by its start, its end, a position or a pair of delimiters, reverses a string, and converts JSON between files and compact strings. It's aimed at administrators and script authors who need these everyday operations to behave the same in Windows PowerShell 5.1 and PowerShell 7.
+OZOStrings is a PowerShell module of small string helpers: it gets part of a string by its start, its end, a position or a pair of delimiters, reverses a string, converts JSON between files and compact strings, and keeps untrusted text from running as a formula when it's written to an Excel workbook. It's aimed at administrators and script authors who need these everyday operations to behave the same in Windows PowerShell 5.1 and PowerShell 7.
 
 ## Prerequisites
 
@@ -43,6 +43,7 @@ Every function that takes a string also accepts strings from the pipeline, and p
 |----------|-------------|
 | [Convert-OZOJsonFileToString](Documentation/Convert-OZOJsonFileToString.md) | Converts a JSON file to a compressed JSON string. |
 | [Convert-OZOJsonStringToFile](Documentation/Convert-OZOJsonStringToFile.md) | Converts a JSON string to a formatted JSON file. |
+| [ConvertTo-OZOExcelLiteral](Documentation/ConvertTo-OZOExcelLiteral.md) | Converts text that a spreadsheet would read as a formula to a value that is written as plain text. |
 | [Get-OZODelimiterSubString](Documentation/Get-OZODelimiterSubString.md) | Gets the substrings found between start and end delimiters. |
 | [Get-OZOEndSubString](Documentation/Get-OZOEndSubString.md) | Gets the last characters of a string. |
 | [Get-OZOIndexSubString](Documentation/Get-OZOIndexSubString.md) | Gets the characters of a string from a starting position. |
