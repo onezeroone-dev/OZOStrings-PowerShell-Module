@@ -2,6 +2,12 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-17 (Contesta: pre-publication re-run of 1.5.0 at `ae1c814`; green and sound)
+
+- Agents: Contesta. Code and tests not edited.
+- Official run, unelevated, the documented commands from the repo root: **256 passed, 1 skipped on Windows PowerShell 5.1.26100.10248 and PowerShell 7.6.11** (Pester 6.2.0, Windows 11 10.0.26300), exit 0. The skip is the edition-specific `Get-OZOReverseString` flags and zero-width-joiner test, by design.
+- Audit of D12's new tests (`700a2e7`), mutants on a copy outside the repo, each in a fresh pwsh 7 process (the test helper doesn't re-import a changed module within one session), `ConvertTo-OZOExcelLiteral.Tests.ps1` only, unmutated control 50/50: **S1** drop LF, **S2** drop VT, **S3** drop FF, **S4** drop space, **S5** widen the class to `\s`: all killed (S5 by the U+00A0, U+0085, U+2003 and U+3000 "unchanged" rows). Confirms Pshelly's E12-E15.
+
 ## 2026-12-17 (1.5.0, leading white space guard)
 
 - Agents: consultant, Pshelly
