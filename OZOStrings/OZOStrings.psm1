@@ -193,7 +193,7 @@ Function ConvertTo-OZOExcelLiteral {
         .SYNOPSIS
         Converts text that a spreadsheet would read as a formula to a value that is written as plain text.
         .DESCRIPTION
-        The ConvertTo-OZOExcelLiteral function guards against formula injection (CWE-1236) when you write text from an untrusted source, such as Active Directory attributes or file names, to an Excel workbook with the Export-Excel command of the ImportExcel module. A string that starts with an equals sign (=), a plus sign (+), a minus sign (-), an at sign (@), a tab or a carriage return is returned wrapped in a System.Text.StringBuilder; Export-Excel writes a StringBuilder as the text of its ToString() method, so the cell shows exactly the original text and is never run as a formula or converted to a number. Every other value is returned unchanged: a string that starts with any other character (including a space or a line feed), an empty string, $null, and any value that isn't a string, such as a number, a date, a Boolean or a single character; an array passed to Value is returned as one object without being enumerated. The function doesn't put an apostrophe in front of the text, because an apostrophe shows in an .xlsx cell. Export-Excel also turns text that looks like a web address into a hyperlink; use its NoHyperLinkConversion parameter with the value * (ImportExcel 7.8.5 and later) to prevent that.
+        The ConvertTo-OZOExcelLiteral function guards against formula injection (CWE-1236) when you write text from an untrusted source, such as Active Directory attributes or file names, to an Excel workbook with the Export-Excel command of the ImportExcel module. A string that starts with an equals sign (=), a plus sign (+), a minus sign (-), an at sign (@), a tab, a line feed, a vertical tab, a form feed, a carriage return or a space is returned wrapped in a System.Text.StringBuilder; Export-Excel writes a StringBuilder as the text of its ToString() method, so the cell shows exactly the original text and is never run as a formula or converted to a number. The white space characters are guarded because Export-Excel skips them when it reads text as a number, so text such as a line feed followed by 5 would otherwise become the number 5. Every other value is returned unchanged: a string that starts with any other character (including other Unicode spaces, such as a no-break space, which Export-Excel doesn't skip), an empty string, $null, and any value that isn't a string, such as a number, a date, a Boolean or a single character; an array passed to Value is returned as one object without being enumerated. The function doesn't put an apostrophe in front of the text, because an apostrophe shows in an .xlsx cell. Export-Excel also turns text that looks like a web address into a hyperlink; use its NoHyperLinkConversion parameter with the value * (ImportExcel 7.8.5 and later) to prevent that.
         .PARAMETER Value
         Specifies the value to convert. You can pipe values to this function.
         .EXAMPLE
@@ -208,11 +208,11 @@ Function ConvertTo-OZOExcelLiteral {
         .INPUTS
         System.Object. You can pipe any value to this function.
         .OUTPUTS
-        System.Text.StringBuilder or System.Object. This function returns a StringBuilder for each string that starts with a formula character, and each other value unchanged.
+        System.Text.StringBuilder or System.Object. This function returns a StringBuilder for each string that starts with a formula or white space character, and each other value unchanged.
         .LINK
         https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/blob/main/Documentation/ConvertTo-OZOExcelLiteral.md
         .NOTES
-        The characters checked are those listed by the OWASP guidance on CSV injection (https://owasp.org/www-community/attacks/CSV_Injection). A string that starts with a minus or plus sign and holds a number, such as -5, is also written as text rather than as a number. The PowerShell console shows a StringBuilder as a blank line; call its ToString() method to see the text. The guard protects the workbook as written: if someone edits the cell in Excel and presses Enter, or saves the workbook as CSV, Excel reads the text again and may treat it as a formula.
+        The formula characters checked are those listed by the OWASP guidance on CSV injection (https://owasp.org/www-community/attacks/CSV_Injection). The white space characters checked are the ones .NET skips at the start of a number in every culture (tab, line feed, vertical tab, form feed, carriage return and space), which Export-Excel 7.8.10 was seen to convert to numbers. A string that starts with a minus or plus sign and holds a number, such as -5, is also written as text rather than as a number. The PowerShell console shows a StringBuilder as a blank line; call its ToString() method to see the text. The guard protects the workbook as written: if someone edits the cell in Excel and presses Enter, or saves the workbook as CSV, Excel reads the text again and may treat it as a formula.
     #>
 
     # Parameters
@@ -222,9 +222,9 @@ Function ConvertTo-OZOExcelLiteral {
         [Parameter(Mandatory=$true,HelpMessage="Specifies the value to convert. You can pipe values to this function.",ValueFromPipeline=$true)][AllowNull()][AllowEmptyString()][AllowEmptyCollection()][Object]$Value
     )
     Process {
-        # Determine if the value is a string that starts with a formula character
-        If ($Value -is [String] -And $Value -match '^[=+\-@\t\r]') {
-            # Value starts with a formula character; return it wrapped in a StringBuilder so it is written as plain text
+        # Determine if the value is a string that starts with a formula character, or with white space that Export-Excel skips when it reads a number (tab, line feed, vertical tab, form feed, carriage return or space)
+        If ($Value -is [String] -And $Value -match '^[=+\-@\t\n\v\f\r\x20]') {
+            # Value starts with a formula or white space character; return it wrapped in a StringBuilder so it is written as plain text
             return [System.Text.StringBuilder]::new([String]$Value)
         }
         # Return the value unchanged, as one object, without enumerating an array

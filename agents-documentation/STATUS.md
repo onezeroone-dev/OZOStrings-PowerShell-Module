@@ -37,7 +37,7 @@ None.
 
 ## Next steps
 
-**1.5.0 cycle open on `development` (2026-12-15):** `ConvertTo-OZOExcelLiteral`, part of the Orchestrator function consolidation (`~/Git/Orchestrator/claude/plans/orchestrator-function-consolidation-plan-1.md`). Pshelly wrote it, PaulBlart found the character set sufficient, Commela wrote the docs, Contesta: Green and sound, 242 passed, 1 skipped in each of pwsh 7.6.11 and 5.1, analyzer 0, mutants E1-E11 and C1-C15 killed (C9, C10 equivalent). Waits for the publication party (the human publishes). Earlier note for the next cycle:
+**1.5.0 cycle open on `development` (2026-12-15):** `ConvertTo-OZOExcelLiteral`, part of the Orchestrator function consolidation (`~/Git/Orchestrator/claude/plans/orchestrator-function-consolidation-plan-1.md`). Pshelly wrote it, PaulBlart found the character set sufficient, Commela wrote the docs, Contesta: Green and sound, 242 passed, 1 skipped in each of pwsh 7.6.11 and 5.1, analyzer 0, mutants E1-E11 and C1-C15 killed (C9, C10 equivalent). Waits for the publication party (the human publishes). **2026-12-17, D12:** the guard now also covers a leading line feed, vertical tab, form feed and space (Pshelly; 256 passed, 1 skipped in each edition; mutants E12-E15 killed). This is a module change after Contesta's audit, so **Contesta re-audits before publication**, and Commela checks the new help and Documentation wording. Earlier note for the next cycle:
 
 1. **Lawra, at the start of the next development cycle:** a light review
    of the README Acknowledgements, which now credit 1.3.0 and 1.4.0 under

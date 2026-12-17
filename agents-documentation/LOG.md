@@ -2,6 +2,12 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-17 (1.5.0, leading white space guard)
+
+- Agents: consultant, Pshelly
+- D12: `ConvertTo-OZOExcelLiteral` now also guards a leading line feed, vertical tab, form feed and space, the characters real ImportExcel 7.8.10 converted to numbers (probe in both editions; Unicode spaces stay text). Tests first (10 failed on the old code), help, Documentation page, CHANGELOG.
+- Pshelly's mutants E12-E15 killed (KNOWLEDGE.md). Suite 256 passed, 1 skipped in pwsh 7.6.11 and 5.1; analyzer 0. Needs Contesta's re-audit before publication.
+
 ## 2026-12-15 (1.5.0 development, function consolidation)
 
 - Agents: consultant, Pshelly, PaulBlart, Commela, Contesta

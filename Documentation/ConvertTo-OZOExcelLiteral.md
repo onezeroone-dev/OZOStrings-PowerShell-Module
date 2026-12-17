@@ -18,9 +18,11 @@ ConvertTo-OZOExcelLiteral
 
 The `ConvertTo-OZOExcelLiteral` function guards against formula injection (CWE-1236) when you write text from an untrusted source, such as Active Directory attributes or file names, to an Excel workbook with the `Export-Excel` command of the ImportExcel module. Formula injection is when text that starts with a character such as `=` is run as a spreadsheet formula when the workbook is opened.
 
-A string that starts with an equals sign (`=`), a plus sign (`+`), a minus sign (`-`), an at sign (`@`), a tab or a carriage return is returned wrapped in a `System.Text.StringBuilder`. `Export-Excel` writes a `StringBuilder` as the text of its `ToString()` method, so the cell shows exactly the original text and is never run as a formula or converted to a number.
+A string that starts with an equals sign (`=`), a plus sign (`+`), a minus sign (`-`), an at sign (`@`), a tab, a line feed, a vertical tab, a form feed, a carriage return or a space is returned wrapped in a `System.Text.StringBuilder`. `Export-Excel` writes a `StringBuilder` as the text of its `ToString()` method, so the cell shows exactly the original text and is never run as a formula or converted to a number.
 
-Every other value is returned unchanged: a string that starts with any other character (including a space or a line feed), an empty string, `$null`, and any value that isn't a string, such as a number, a date, a Boolean or a single character. An array passed to `-Value` is returned as one object without being enumerated.
+The white space characters are guarded because `Export-Excel` skips them when it reads text as a number, so text such as a line feed followed by `5` would otherwise become the number 5. Other Unicode spaces, such as a no-break space, aren't skipped, so they aren't guarded.
+
+Every other value is returned unchanged: a string that starts with any other character, an empty string, `$null`, and any value that isn't a string, such as a number, a date, a Boolean or a single character. An array passed to `-Value` is returned as one object without being enumerated.
 
 The function doesn't put an apostrophe in front of the text, because an apostrophe shows in an .xlsx cell. `Export-Excel` also turns text that looks like a web address into a hyperlink; use its `NoHyperLinkConversion` parameter with the value `*` (ImportExcel 7.8.5 and later) to prevent that.
 

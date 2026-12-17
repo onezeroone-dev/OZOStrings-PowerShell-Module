@@ -35,12 +35,35 @@ Describe "ConvertTo-OZOExcelLiteral" {
         }
     }
 
+    Context "Strings that start with white space that Export-Excel reads as a number" {
+        It "wraps text that starts with <Name> in a StringBuilder and keeps the text" -ForEach @(
+            @{ Name = "a line feed before a number"; Text = "`n5" }
+            @{ Name = "a line feed before a formula"; Text = "`n=1+1" }
+            @{ Name = "a line feed alone"; Text = "`n" }
+            @{ Name = "a vertical tab before a number"; Text = [String][Char]0x000B + "5" }
+            @{ Name = "a form feed before a number"; Text = [String][Char]0x000C + "5" }
+            @{ Name = "a space before a number"; Text = " 5" }
+            @{ Name = "a space before a formula"; Text = " =1+1" }
+            @{ Name = "a space before plain text"; Text = " Plain text" }
+            @{ Name = "a space alone"; Text = " " }
+            @{ Name = "a carriage return and line feed before a number"; Text = "`r`n5" }
+        ) {
+            $Result = @(ConvertTo-OZOExcelLiteral -Value $Text)
+            $Result.Count | Should -Be 1
+            $Result[0] | Should -BeOfType ([System.Text.StringBuilder])
+            $Result[0].ToString() | Should -BeExactly $Text
+        }
+    }
+
     Context "Strings that don't start with a formula character" {
         It "returns <Name> unchanged as the same String" -ForEach @(
             @{ Name = "plain text"; Text = "Plain text" }
             @{ Name = "text with a formula character later"; Text = "a=1+1" }
-            @{ Name = "text that starts with a space"; Text = " =1+1" }
-            @{ Name = "text that starts with a line feed"; Text = "`n=1+1" }
+            @{ Name = "text that starts with a no-break space (U+00A0)"; Text = [String][Char]0x00A0 + "5" }
+            @{ Name = "text that starts with a next line (U+0085)"; Text = [String][Char]0x0085 + "5" }
+            @{ Name = "text that starts with an em space (U+2003)"; Text = [String][Char]0x2003 + "5" }
+            @{ Name = "text that starts with an ideographic space (U+3000)"; Text = [String][Char]0x3000 + "5" }
+            @{ Name = "text that starts with a zero-width no-break space (U+FEFF)"; Text = [String][Char]0xFEFF + "5" }
             @{ Name = "text that starts with an apostrophe"; Text = "'=1+1" }
             @{ Name = "a number as text"; Text = "42" }
             @{ Name = "a web address"; Text = "https://example.com" }
@@ -143,6 +166,13 @@ Describe "ConvertTo-OZOExcelLiteral" {
     Context "Help" {
         It "mentions NoHyperLinkConversion for ImportExcel" {
             (Get-Help -Name ConvertTo-OZOExcelLiteral -Full | Out-String) | Should -Match "NoHyperLinkConversion"
+        }
+        It "says that a leading line feed and space are guarded" {
+            $Help = (Get-Help -Name ConvertTo-OZOExcelLiteral -Full | Out-String)
+            $Help | Should -Match "line feed"
+            $Help | Should -Match "vertical tab"
+            $Help | Should -Match "form feed"
+            $Help | Should -Not -Match "including a space or a line feed"
         }
     }
 }

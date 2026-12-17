@@ -226,3 +226,9 @@ audited by Contesta.
   `Module.Tests.ps1` has no row for `ConvertTo-OZOExcelLiteral`, because
   `Documentation/ConvertTo-OZOExcelLiteral.md` doesn't exist yet; add the
   row with the page.
+- **2026-12-17 (D12), Pshelly, `ConvertTo-OZOExcelLiteral.Tests.ps1` only,
+  pwsh 7, mutating the working tree and restoring it:** **E12** line feed
+  dropped (3 failed); **E13** vertical tab dropped (1); **E14** form feed
+  dropped (1); **E15** space dropped (4). All killed. Widening to `\s` is
+  caught by the Unicode-space rows (no-break space, ideographic space and
+  others) in "Strings that don't start with a formula character".
