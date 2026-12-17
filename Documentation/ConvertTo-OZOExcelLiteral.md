@@ -2,7 +2,7 @@
 
 Module: [OZOStrings](../README.md)
 
-Converts text that a spreadsheet would read as a formula to a value that is written as plain text.
+Converts text that starts with a formula or white space character to a value that `Export-Excel` writes as plain text.
 
 ## Syntax
 
@@ -42,7 +42,7 @@ This command returns the text wrapped in a `StringBuilder`, so `Export-Excel` wr
 Get-ADUser -Filter * -Properties Description | Select-Object -Property Name,@{Name="Description";Expression={ConvertTo-OZOExcelLiteral -Value $_.Description}} | Export-Excel -Path "$env:TEMP\Users.xlsx" -NoHyperLinkConversion "*"
 ```
 
-This command writes each user's name and description to a workbook. Descriptions that start with a formula character are written as plain text, and no text is turned into a hyperlink.
+This command writes each user's name and description to a workbook. Descriptions that start with a formula or white space character are written as plain text, and no text is turned into a hyperlink.
 
 ### Example 3: Process several values from the pipeline
 
@@ -99,7 +99,7 @@ You can pipe any value to this function.
 
 ### System.Text.StringBuilder
 
-This function returns a `StringBuilder` for each string that starts with a formula character.
+This function returns a `StringBuilder` for each string that starts with a formula or white space character.
 
 ### System.Object
 
@@ -107,7 +107,8 @@ This function returns each other value unchanged.
 
 ## Notes
 
-- The characters checked are those listed by the [OWASP guidance on CSV injection](https://owasp.org/www-community/attacks/CSV_Injection).
+- The formula characters checked are those listed by the [OWASP guidance on CSV injection](https://owasp.org/www-community/attacks/CSV_Injection).
+- The white space characters checked are the ones .NET skips at the start of a number in every culture (tab, line feed, vertical tab, form feed, carriage return and space), which `Export-Excel` in ImportExcel 7.8.10 was seen to convert to numbers. A string that holds only a number, such as `5`, is returned unchanged, so `Export-Excel` still writes it as a number.
 - A string that starts with a minus or plus sign and holds a number, such as `-5`, is also written as text rather than as a number.
 - The PowerShell console shows a `StringBuilder` as a blank line. Call its `ToString()` method, or use it in a string, to see the text.
 - The guard protects the workbook as written. If someone edits the cell in Excel and presses Enter, or saves the workbook as CSV, Excel reads the text again and may treat it as a formula.

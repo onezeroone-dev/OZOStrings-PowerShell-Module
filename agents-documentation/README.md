@@ -42,6 +42,7 @@ list, so keep it accurate and don't remove past contributors.
 - Contesta: 1.3.0 and 1.4.0 official test runs and audits, mutation testing (2026-12-08)
 - PaulBlart: security review of `ConvertTo-OZOExcelLiteral` (1.5.0, 2026-12-15)
 - 2026-12-15 (1.5.0): Pshelly wrote `ConvertTo-OZOExcelLiteral` and its tests; Commela its help and page; Contesta audited
+- 2026-12-17 (1.5.0): Pshelly guarded leading white space (D12); Commela reviewed its help, page and CHANGELOG row, and updated the README credits
 
 ## Project handoff rules
 
