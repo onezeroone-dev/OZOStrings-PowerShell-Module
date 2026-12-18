@@ -2,6 +2,12 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-18 (release v1.5.0, consolidation Phase 4)
+
+- Agents: consultant (merge-release, the human approved the drafts).
+- Squash-merged `development` into `main` (PR #6, merge `66baac2`); release v1.5.0: https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.5.0.
+- `development` rebuilt from `main`. Next: the human publishes to the Gallery with OZO-Publish-PowerShell 2.0.1, then the consultant verifies (`-VerifyOnly` and the Verified-Upgrade check).
+
 ## 2026-12-17 (Contesta: pre-publication re-run of 1.5.0 at `ae1c814`; green and sound)
 
 - Agents: Contesta. Code and tests not edited.
