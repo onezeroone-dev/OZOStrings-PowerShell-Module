@@ -3,8 +3,11 @@
 Last handoff: 2026-12-08
 
 **Released: v1.5.0** (2026-12-18, PR #6, merge `66baac2`, https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.5.0),
-consolidation Phase 4. **Not yet on the PowerShell Gallery:** the human
-publishes it with OZO-Publish-PowerShell 2.0.1, then the consultant verifies.
+consolidation Phase 4. **On the PowerShell Gallery, fully signed** (the human
+published it with OZO-Publish-PowerShell 2.0.1). Verified 2026-12-18 by the
+consultant: the tool's `-VerifyOnly` (Verified) and the independent
+Verified-Upgrade check on a fresh `Save-Module` (every `.psd1`/`.psm1` signed
+by Sectigo `19427FB7...529D`; every row Pass).
 The notes below on v1.4.0 are history.
 
 **Released: v1.4.0** (2026-12-08, merge `9877c71`,
