@@ -166,3 +166,17 @@ consultant's recommendation on both.
 - **Why:** found by Contesta in the 1.4.0 audit; unchanged since at least
   1.3.0, and defensible as "no pair found". The human, on the consultant's
   recommendation, 2026-12-08.
+
+## D11: The Excel guard also covers tab and carriage return (2026-12-15)
+
+- **Decision:** `ConvertTo-OZOExcelLiteral` guards strings starting with `= + - @`, tab or carriage return (OWASP's CSV-injection list), not only `= + - @`.
+- **Alternatives:** the four characters the plan named.
+- **Why:** the consultant's call; no cost, and PaulBlart judged the wider set harmless defence in depth for .xlsx.
+- **Revisit if:** a report needs a leading tab kept as typed data.
+
+## D12: The Excel guard also covers leading white space that Export-Excel reads as a number (2026-12-17)
+
+- **Decision:** `ConvertTo-OZOExcelLiteral` also guards strings starting with a line feed, vertical tab, form feed or space, so the set is `= + - @` and every character .NET skips before a number (U+0009 to U+000D and U+0020).
+- **Why:** PaulBlart found real ImportExcel 7.8.10 writes line feed + `5` as the number 5, a quiet data change in a report cell. The human decided to guard the line feed before 1.5.0 is published, and to guard any other leading white space that really converts. Pshelly's probe (Export-Excel 7.8.10, pwsh 7.6.11 and 5.1, en-US) converted exactly those six characters; 15 other Unicode spaces (U+0085, U+00A0, U+1680, U+2000, U+2002, U+2007, U+2009, U+200A, U+200B, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF) stayed text. `[Double]::TryParse` with `NumberStyles.Any` accepted the same six, and no others, in eight cultures on both editions. Export-Excel never converts strings to dates.
+- **Alternatives:** line feed only (leaves space + `5` converting); `\s` (would also wrap Unicode spaces that never convert).
+- **Cost:** a string starting with a space is now returned as a `StringBuilder`; the cell text is unchanged.

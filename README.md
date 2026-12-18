@@ -1,6 +1,6 @@
 # OZOStrings
 
-OZOStrings is a PowerShell module of small string helpers: it gets part of a string by its start, its end, a position or a pair of delimiters, reverses a string, and converts JSON between files and compact strings. It's aimed at administrators and script authors who need these everyday operations to behave the same in Windows PowerShell 5.1 and PowerShell 7.
+OZOStrings is a PowerShell module of small string helpers: it gets part of a string by its start, its end, a position or a pair of delimiters, reverses a string, converts JSON between files and compact strings, and keeps untrusted text from running as a formula when it's written to an Excel workbook. It's aimed at administrators and script authors who need these everyday operations to behave the same in Windows PowerShell 5.1 and PowerShell 7.
 
 ## Prerequisites
 
@@ -43,6 +43,7 @@ Every function that takes a string also accepts strings from the pipeline, and p
 |----------|-------------|
 | [Convert-OZOJsonFileToString](Documentation/Convert-OZOJsonFileToString.md) | Converts a JSON file to a compressed JSON string. |
 | [Convert-OZOJsonStringToFile](Documentation/Convert-OZOJsonStringToFile.md) | Converts a JSON string to a formatted JSON file. |
+| [ConvertTo-OZOExcelLiteral](Documentation/ConvertTo-OZOExcelLiteral.md) | Converts text that starts with a formula or white space character to a value that `Export-Excel` writes as plain text. |
 | [Get-OZODelimiterSubString](Documentation/Get-OZODelimiterSubString.md) | Gets the substrings found between start and end delimiters. |
 | [Get-OZOEndSubString](Documentation/Get-OZOEndSubString.md) | Gets the last characters of a string. |
 | [Get-OZOIndexSubString](Documentation/Get-OZOIndexSubString.md) | Gets the characters of a string from a starting position. |
@@ -90,4 +91,4 @@ Special thanks to my employer, [Sonic Healthcare USA](https://sonichealthcareusa
 
 The maintainer wrote versions 1.0.0 to 1.2.1.
 
-Versions 1.3.0 and 1.4.0 of this module, including their code changes, tests and documentation, were developed with Claude (Anthropic) through Claude Code, working as a consultant alongside the agents Pshelly (PowerShell code and tests), Contesta (test audit), Lawra (licensing review) and Commela (comments and documentation). The consultant and the agents are Claude, run with different instructions. The maintainer directed and reviewed all of this work and remains responsible for it.
+Versions 1.3.0 to 1.5.0 of this module, including their code changes, tests and documentation, were developed with Claude (Anthropic) through Claude Code, working as a consultant alongside the agents Pshelly (PowerShell code and tests), PaulBlart (security review), Contesta (test audits), Lawra (licensing review) and Commela (comments and documentation). The consultant and the agents are all Claude, run with different instructions. The maintainer directed and reviewed all of this work and remains responsible for it.

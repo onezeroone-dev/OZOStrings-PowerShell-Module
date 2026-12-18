@@ -2,7 +2,15 @@
 
 Last handoff: 2026-12-08
 
-**1.4.0 is ready for merge-release on `development`.** It implements the
+**Released: v1.4.0** (2026-12-08, merge `9877c71`,
+https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.4.0).
+On the PowerShell Gallery, fully signed (the human published it with
+OZO-Publish-PowerShell 2.0.0). Verified 2026-12-08 by the consultant: the
+tool's `-VerifyOnly` (Verified) and the independent Verified-Upgrade check
+(`.psd1` and `.psm1` signed by Sectigo `19427FB7...529D`, timestamped; 0
+failures).
+
+1.4.0 history: it implements the
 human's answers to the D6 behaviour questions (D8), two follow-ups (D9) and
 keeps End-before-Start (D10); see [DECISIONS.md](DECISIONS.md). Pshelly
 wrote each change with a test that failed on 1.3.0; Commela reviewed the
@@ -25,22 +33,16 @@ PowerShell tool; see `~/Git/Orchestrator/claude/knowledge/powershell-pitfalls.md
 
 ## Blocker
 
-None. The human asked (2026-12-08) for merge-release to follow this
-handoff once Contesta's results were good; they approve the drafts.
+None.
 
 ## Next steps
 
-1. **merge-release v1.4.0** (the `merge-release` skill): draft the squash
-   message and release notes from the CHANGELOG 1.4.0 row and D8-D10,
-   get the human's approval, merge, release, rebuild `development`. The
-   CHANGELOG is dated 2026-Dec-08; correct it if the release is later.
-2. **The human:** sign and publish 1.4.0 with OZO-Publish-PowerShell 2.0.0
-   (its config already says OZOStrings 1.4.0). Then verify as for 1.3.0:
-   `powershell.exe -NoProfile -File .\ozo-publish-powershell.ps1 -Name
-   OZOStrings -VerifyOnly` in that repo, plus the Verified-Upgrade steps
-   1-3 (`Documentation/Verified-Upgrade.md`) on a fresh `Save-Module`.
-3. Optional, Lawra: a light look at the README credits, which now cover
-   1.3.0 and 1.4.0 under one agent list (no licence changes in 1.4.0).
+**1.5.0 cycle open on `development` (2026-12-15):** `ConvertTo-OZOExcelLiteral`, part of the Orchestrator function consolidation (`~/Git/Orchestrator/claude/plans/orchestrator-function-consolidation-plan-1.md`). Pshelly wrote it, PaulBlart found the character set sufficient, Commela wrote the docs, Contesta: Green and sound, 242 passed, 1 skipped in each of pwsh 7.6.11 and 5.1, analyzer 0, mutants E1-E11 and C1-C15 killed (C9, C10 equivalent). Waits for the publication party (the human publishes). **2026-12-17, D12:** the guard now also covers a leading line feed, vertical tab, form feed and space (Pshelly; 256 passed, 1 skipped in each edition; mutants E12-E15 killed). This is a module change after Contesta's audit, so **Contesta re-audits before publication**, and Commela checks the new help and Documentation wording. Earlier note for the next cycle:
+
+1. **Lawra, at the start of the next development cycle:** a light review
+   of the README Acknowledgements, which now credit 1.3.0 and 1.4.0 under
+   one agent list. The human checked them on 2026-12-08 and found them
+   correct, and asked for Lawra's look to come with the next cycle.
 
 ## Done but unverified
 

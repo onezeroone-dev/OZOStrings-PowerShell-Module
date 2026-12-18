@@ -2,6 +2,30 @@
 
 Newest first. Use 3–6 lines per session.
 
+## 2026-12-17 (Contesta: pre-publication re-run of 1.5.0 at `ae1c814`; green and sound)
+
+- Agents: Contesta. Code and tests not edited.
+- Official run, unelevated, the documented commands from the repo root: **256 passed, 1 skipped on Windows PowerShell 5.1.26100.10248 and PowerShell 7.6.11** (Pester 6.2.0, Windows 11 10.0.26300), exit 0. The skip is the edition-specific `Get-OZOReverseString` flags and zero-width-joiner test, by design.
+- Audit of D12's new tests (`700a2e7`), mutants on a copy outside the repo, each in a fresh pwsh 7 process (the test helper doesn't re-import a changed module within one session), `ConvertTo-OZOExcelLiteral.Tests.ps1` only, unmutated control 50/50: **S1** drop LF, **S2** drop VT, **S3** drop FF, **S4** drop space, **S5** widen the class to `\s`: all killed (S5 by the U+00A0, U+0085, U+2003 and U+3000 "unchanged" rows). Confirms Pshelly's E12-E15.
+
+## 2026-12-17 (1.5.0, leading white space guard)
+
+- Agents: consultant, Pshelly
+- D12: `ConvertTo-OZOExcelLiteral` now also guards a leading line feed, vertical tab, form feed and space, the characters real ImportExcel 7.8.10 converted to numbers (probe in both editions; Unicode spaces stay text). Tests first (10 failed on the old code), help, Documentation page, CHANGELOG.
+- Pshelly's mutants E12-E15 killed (KNOWLEDGE.md). Suite 256 passed, 1 skipped in pwsh 7.6.11 and 5.1; analyzer 0. Needs Contesta's re-audit before publication.
+
+## 2026-12-15 (1.5.0 development, function consolidation)
+
+- Agents: consultant, Pshelly, PaulBlart, Commela, Contesta
+- Added `ConvertTo-OZOExcelLiteral` (from the OZO AD report scripts) for the Orchestrator function consolidation; version 1.5.0 on `development`.
+- PaulBlart: character set and StringBuilder approach sufficient for .xlsx; an ImportExcel integration test belongs in the AD scripts (Phase 2).
+- Contesta: Green and sound, 242 passed, 1 skipped per edition; her mutants C1-C15 in KNOWLEDGE.md (C9, C10 equivalent).
+
+## 2026-12-08 (release 1.4.0)
+
+- Agents: consultant
+- merge-release: PR #5 squash-merged as `9877c71`; release v1.4.0 at https://github.com/onezeroone-dev/OZOStrings-PowerShell-Module/releases/tag/v1.4.0. `development` rebuilt from `main`. The human published 1.4.0 to the Gallery with OZO-Publish-PowerShell 2.0.0; the consultant verified it (`-VerifyOnly`: Verified; Verified-Upgrade check: 0 failures). The human checked the README credits and asked for Lawra's review in the next cycle.
+
 ## 2026-12-08 (1.4.0 handoff)
 
 - Agents: consultant, Pshelly, Commela, Contesta

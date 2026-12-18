@@ -7,6 +7,7 @@ BeforeAll {
     $script:Exported = @(
         "Convert-OZOJsonFileToString",
         "Convert-OZOJsonStringToFile",
+        "ConvertTo-OZOExcelLiteral",
         "Get-OZODelimiterSubString",
         "Get-OZOEndSubString",
         "Get-OZOIndexSubString",
@@ -98,7 +99,7 @@ Describe "Module manifest" {
 }
 
 Describe "Public API (backwards compatibility guard)" {
-    It "exports exactly the seven functions" {
+    It "exports exactly the eight functions" {
         @((Get-Module -Name OZOStrings).ExportedFunctions.Keys | Sort-Object) | Should -Be ($script:Exported | Sort-Object)
         @($script:Manifest.FunctionsToExport | Sort-Object) | Should -Be ($script:Exported | Sort-Object)
     }
@@ -111,6 +112,7 @@ Describe "Public API (backwards compatibility guard)" {
         @{ Function = "Convert-OZOJsonFileToString"; Name = "Path"; Type = "System.String"; Mandatory = $true }
         @{ Function = "Convert-OZOJsonStringToFile"; Name = "Path"; Type = "System.String"; Mandatory = $true }
         @{ Function = "Convert-OZOJsonStringToFile"; Name = "JsonString"; Type = "System.String"; Mandatory = $true }
+        @{ Function = "ConvertTo-OZOExcelLiteral"; Name = "Value"; Type = "System.Object"; Mandatory = $true }
         @{ Function = "Get-OZODelimiterSubString"; Name = "String"; Type = "System.String"; Mandatory = $true }
         @{ Function = "Get-OZODelimiterSubString"; Name = "Start"; Type = "System.String"; Mandatory = $false }
         @{ Function = "Get-OZODelimiterSubString"; Name = "End"; Type = "System.String"; Mandatory = $false }
@@ -146,6 +148,7 @@ Describe "Help links" {
     It "points the .LINK of <Function> at a Documentation page in this repository" -ForEach @(
         @{ Function = "Convert-OZOJsonFileToString" }
         @{ Function = "Convert-OZOJsonStringToFile" }
+        @{ Function = "ConvertTo-OZOExcelLiteral" }
         @{ Function = "Get-OZODelimiterSubString" }
         @{ Function = "Get-OZOEndSubString" }
         @{ Function = "Get-OZOIndexSubString" }

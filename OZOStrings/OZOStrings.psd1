@@ -6,7 +6,7 @@
     # Script module or binary module file associated with this manifest.
     RootModule = 'OZOStrings.psm1'
     # Version number of this module.
-    ModuleVersion = '1.4.0'
+    ModuleVersion = '1.5.0'
     # Supported PSEditions
     CompatiblePSEditions = @('Desktop', 'Core')
     # ID used to uniquely identify this module
@@ -47,6 +47,7 @@
     FunctionsToExport = @(
         "Convert-OZOJsonFileToString",
         "Convert-OZOJsonStringToFile",
+        "ConvertTo-OZOExcelLiteral",
         "Get-OZODelimiterSubString",
         "Get-OZOEndSubString",
         "Get-OZOIndexSubString",

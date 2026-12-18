@@ -207,3 +207,28 @@ passed, 1 skipped in each edition.
   of the "Every End before every Start" Context (and the identical
   delimiters found once row). Pshelly's own D10 mutant (text after the last
   Start) was killed on his scratch copy; not rerun by Contesta.
+
+## Mutants, 1.5.0 `ConvertTo-OZOExcelLiteral` (2026-12-15; harness in the scratchpad, not kept)
+
+Pshelly, before commit: `ConvertTo-OZOExcelLiteral.Tests.ps1` only, pwsh 7
+only, Pester in a child process (`-NonInteractive`) on a scratch copy;
+baseline 36 passed. Full suite on the working tree: 241 passed, 1 skipped
+in each edition (pwsh 7.6, Windows PowerShell 5.1), both exit 0. Not yet
+audited by Contesta.
+
+- **Killed:** **E1** tab dropped from the guard; **E2** carriage return
+  dropped; **E3** `@` dropped; **E4** `+` dropped; **E5** `-` dropped;
+  **E6** `=` dropped; **E7** `-is [String]` check removed (a `[Char]'='`
+  gets wrapped); **E8** `WriteObject($Value,$true)` (arrays enumerated);
+  **E9** `Process` block becomes `End`; **E10** `^` anchor removed (match
+  anywhere); **E11** apostrophe prefix instead of a StringBuilder.
+- **Not yet in the suite:** the "Help links" `-ForEach` in
+  `Module.Tests.ps1` has no row for `ConvertTo-OZOExcelLiteral`, because
+  `Documentation/ConvertTo-OZOExcelLiteral.md` doesn't exist yet; add the
+  row with the page.
+- **2026-12-17 (D12), Pshelly, `ConvertTo-OZOExcelLiteral.Tests.ps1` only,
+  pwsh 7, mutating the working tree and restoring it:** **E12** line feed
+  dropped (3 failed); **E13** vertical tab dropped (1); **E14** form feed
+  dropped (1); **E15** space dropped (4). All killed. Widening to `\s` is
+  caught by the Unicode-space rows (no-break space, ideographic space and
+  others) in "Strings that don't start with a formula character".
