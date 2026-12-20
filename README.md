@@ -89,6 +89,4 @@ To report a security problem, see [SECURITY.md](SECURITY.md).
 
 Special thanks to my employer, [Sonic Healthcare USA](https://sonichealthcareusa.com), who supports the growth of my PowerShell skillset and enables me to contribute portions of my work product to the PowerShell community.
 
-The maintainer wrote versions 1.0.0 to 1.2.1.
-
-Versions 1.3.0 to 1.5.0 of this module, including their code changes, tests and documentation, were developed with Claude (Anthropic) through Claude Code, working as a consultant alongside the agents Pshelly (PowerShell code and tests), PaulBlart (security review), Contesta (test audits), Lawra (licensing review) and Commela (comments and documentation). The consultant and the agents are all Claude, run with different instructions. The maintainer directed and reviewed all of this work and remains responsible for it.
+The maintainer wrote versions 1.0.0 to 1.2.1 of this module. Version 1.3.0 and later were developed with Claude (Anthropic) through Claude Code. The maintainer directed and reviewed that work and remains responsible for the whole module.
